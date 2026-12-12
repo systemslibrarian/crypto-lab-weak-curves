@@ -52,13 +52,15 @@ Count a curve's points and watch it be labelled from the numbers. Step through S
 
 ## What Can Go Wrong
 
-- **The toy-size honesty statement.** At the sizes a browser can run, the MOV transfer **buys nothing**: baby-step giant-step in `F_{p²}` costs the same `~2√n` as it would on the curve itself, and the page prints both numbers side by side rather than claiming a speed-up. The reduction mattered historically because finite fields admit *sub-exponential* logarithm algorithms — index calculus, the number field sieve — and elliptic-curve groups do not. Those algorithms are **named here and not built**. A toy shows the transfer, not the win.
+- **The toy-size honesty statement.** At the sizes a browser can run, the MOV transfer **buys nothing**: baby-step giant-step in `F_{p²}` costs the same `~2√n` as it would on the curve itself, and the page prints both numbers side by side rather than claiming a speed-up. The reduction can be an attack when a sub-exponential finite-field algorithm makes the target logarithm easier than a generic curve search. That advantage depends on the field size and subgroup order; it is not a claim that every elliptic-curve group resists all such methods. Those finite-field algorithms are **named here and not built**. A toy shows the transfer, not the win.
 - **Smart's attack is different, and the page says so.** It is genuinely linear-time at any size. What limits this lab is only that anomalous curves of cryptographic size are produced by the complex-multiplication method, which is out of scope. At `p = 43` the attack's operation count and the square-root count happen to be equal; by `p = 1019` the attack is already half the cost, and the gap grows as `√p / log p`.
 - **A number is not a logarithm.** Every attack path can return a value that is wrong — a target outside the subgroup, a curve that does not meet the preconditions. Every one of them is reported as a refusal or as "no logarithm exists", because the verdict is produced by a module that re-multiplies the base point and compares *both* coordinates.
 - **Point counting by enumeration caps the lab.** `p` is capped at 20,000 for counting and 4,000 for the curve search. Above that the page refuses with the reason and names Schoof's algorithm, rather than appearing to hang.
 - **Validation is not security.** Exhibit 6 is a reachable state in which every check the page performs reports success and the discrete logarithm falls anyway. That is the lab's negative claim, and it is asserted as a test, not written as a disclaimer.
 
 ## Real-World Usage
+
+The [MOV paper (1993)](https://doi.org/10.1109/18.259647) and the primary validation standards below support this lab's explanation. The [CEO Economy ECC overview (10 December 2026)](https://ceoeconomy.com/article/elliptic-curve-cryptography-explained-ecdsa-bitcoin-quantum) is secondary reading. Its discussion of undisclosed recent findings is separate from the named historical attacks demonstrated here.
 
 Both curve classes are **excluded by the standards**, in clauses that were read before being cited here:
 

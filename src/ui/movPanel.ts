@@ -22,7 +22,7 @@ export function renderMovPanel(root: HTMLElement): void {
   root.append(
     panelIntro(
       '4 · The MOV reduction, stepped',
-      'A pairing takes two points on the curve and returns a number in a finite field, and it does so bilinearly: pairing m·P against a fixed point gives the m-th power of pairing P against it. So a logarithm on the curve becomes a logarithm in the field. The 1991 reduction by Menezes, Okamoto and Vanstone noticed that for supersingular curves the field is tiny — a quadratic extension — and finite fields have fast logarithm algorithms that curves lack.',
+      'A pairing takes two points on the curve and returns a number in a finite field, and it does so bilinearly: pairing m·P against a fixed point gives the m-th power of pairing P against it. So a logarithm on the curve becomes a logarithm in the field. For the supersingular family shown here, that target is a quadratic extension. The MOV reduction can be an attack when the target finite-field logarithm is easier than solving the original curve problem; the field size and subgroup order both matter.',
       'Pick an instance. Each step shows a real value: the distorted point, the Miller loop filling in, the final exponentiation, α and β as elements a + b·i, the baby-step giant-step search in F_{p²}, and then the independent check l·P = R back on the curve.',
     ),
   );
@@ -137,7 +137,7 @@ export function renderMovPanel(root: HTMLElement): void {
               h('p', { class: 'verdict-detail' }, drawn === null ? 'The curve’s logarithm was solved in F_{p²}.' : `The freshly drawn secret was ${drawn}; the attacker never saw it.`),
               claim('mov-steps', 'Group operations the field search used (baby + giant steps)', String(trace.search.babySteps + trace.search.giantSteps), { raw: String(trace.search.babySteps + trace.search.giantSteps) }),
               claim('mov-sqrt', `Operations a square-root method needs on the curve itself (2⌈√n⌉)`, String(trace.sqrtOps), { raw: String(trace.sqrtOps) }),
-              h('p', { class: 'verdict-detail' }, 'Honesty: at this size the two numbers are the same order of magnitude. The reduction bought nothing here. It mattered because F_{p²} admits sub-exponential algorithms (index calculus, the number field sieve) that no curve group does — algorithms this page names and does not run.'))
+              h('p', { class: 'verdict-detail' }, 'At this size the two numbers are the same order of magnitude. The reduction bought nothing here. At larger sizes, sub-exponential finite-field algorithms can make the target logarithm easier than a generic curve search. The advantage depends on the chosen parameters; this page names those algorithms but does not run them.'))
           : verdict('mov-result', 'fail', 'NO LOGARITHM EXISTS — R is not a multiple of P',
               candidate === null
                 ? 'The field search found no l with α^l = β: β is not in the subgroup α generates, which happens exactly when R is not in the subgroup P generates.'
