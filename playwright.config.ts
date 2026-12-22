@@ -1,10 +1,12 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
  * E2E runs against the production build served by `vite preview`, so what
- * passes here is what ships. Two projects:
+ * passes here is what ships. Three projects:
  *   - a11y   — e2e/a11y.spec.ts, the axe WCAG gate plus the arithmetic oracles.
  *   - claims — e2e/claims.spec.ts, what the page SAYS, with the §4.1d negative claim.
+ *   - challenge — e2e/challenge.spec.ts, the Python Challenge in the last tab.
  *
  * Port 4236 was taken from the catalog's port registry (node tools/port-sync.js
  * reported it as the next free port on 2026-11-15); never the Vite default 4173.
@@ -16,8 +18,10 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './e2e',
-  globalSetup: './e2e/global-setup.ts',
-  globalTeardown: './e2e/global-teardown.ts',
+  // Absolute paths: a relative one is resolved against the directory of whichever config file
+  // loads this one, which is not this directory when another config wraps it.
+  globalSetup: fileURLToPath(new URL('./e2e/global-setup.ts', import.meta.url)),
+  globalTeardown: fileURLToPath(new URL('./e2e/global-teardown.ts', import.meta.url)),
   fullyParallel: false,
   timeout: 240_000,
   expect: { timeout: 20_000 },
@@ -32,6 +36,9 @@ export default defineConfig({
   projects: [
     { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
     { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
+    // The Python Challenge runs real Python in the page; like the claims, its rules and verdicts do not
+    // vary by browser, so it runs in one engine.
+    { name: 'challenge', testMatch: /challenge\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
   ],
   webServer: {
     // Build before serving: `vite preview` only serves whatever is already in

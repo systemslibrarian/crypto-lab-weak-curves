@@ -24,6 +24,8 @@ Two attacks are implemented, both hand-rolled so every intermediate value is ins
 
 **One deliberate difference from the 1991/1993 paper, stated on the page as well as here.** MOV uses the **Weil** pairing with an independent torsion point drawn from the extension field. This lab computes the **reduced Tate pairing** `t(P, Q) = f_{n,P}(Q)^((p² − 1)/n)` with the **distortion map** `φ(x, y) = (−x, i·y)` on one fixed supersingular family — the usual modern presentation, needing far less machinery. The transfer demonstrated is the same; the pairing computed is not the same one, and the page says which it computed.
 
+**The Challenge.** In a last tab, students write Smart's attack themselves in Python and run it on fresh 128-bit anomalous curves, where trying every secret is far out of reach. The same program then fails on a curve of the same size with p + 2 points, which passes both checks of Exhibit 5.
+
 **Security model.** The attacker is given `(curve, P, Q)` and nothing else. It returns a *candidate* scalar and never a verdict: whether `m·P = Q` is decided by [`src/check/verify.ts`](src/check/verify.ts), which imports nothing from `src/attack/` and carries its own scalar multiplication so a defect in the shared arithmetic cannot make the attack and its check agree by construction. Every secret and every random point comes from `crypto.getRandomValues` through rejection sampling. All arithmetic is exact `BigInt`; there is no floating point in any field, curve or pairing operation, and no cryptographic library — every part is the subject.
 
 ## Exhibits
@@ -34,8 +36,24 @@ Two attacks are implemented, both hand-rolled so every intermediate value is ins
 4. **The MOV reduction, stepped** — Three instance sizes (`n` of about 16, 24 and 32 bits). Each step shows a real value: the preconditions checked rather than assumed, the distorted point, the Miller loop accumulating `f` and the running multiple `T` to `n·P = O`, the final exponentiation, `α` and `β` printed as `a + b·i`, the baby-step giant-step search in `F_{p²}`, and the independent check `l·P = R` back on the curve. The target can be the published point, a freshly drawn secret, or the 2-torsion point — which is outside the subgroup and produces **"no logarithm exists"**, never a wrong number.
 5. **Is this curve weak?** — The two cheap checks from SEC 1, run live at full size on **P-256** and **secp256k1** with parameters copied from their primary specifications (`n·G = O` is computed on the page, not asserted), and then on this lab's own weak curves, which fail them.
 6. **Valid, and broken** — The whole lesson in one panel. A curve passes every line of the ordinary validation checklist — prime field, non-singular, base point on the curve, prime-order subgroup — each as its own green verdict. One press recovers the secret and verifies it. The verdict reads **`VALID CURVE, PRIME ORDER — AND BROKEN`**. The two checks from Exhibit 5 are missing from that checklist *on purpose*, and the page says so: ordinary validity checks do not include them, which is precisely why the standards had to add them.
+7. **Challenge** — Write the attack yourself in Python, inside the page, and measure how often it works. See [Challenge: recover m with Smart's lift](#challenge-recover-m-with-smarts-lift).
 
 Each exhibit carries a one-line "what this isn't" note for every non-goal it borders on.
+
+## Challenge: recover m with Smart's lift
+
+The last tab, **Challenge**, is a Python workspace that runs inside the page (Pyodide, in a worker; nothing is sent anywhere). Two exercises use the same game:
+
+1. **Recover m on a curve with exactly p points (Smart's attack).** Every game makes a new prime p of 128 bits, a new curve y² = x³ + a4·x + a6 with exactly p points, a new point P and a new secret m from 1 to n − 1. The program `def recover(oracle) -> bytes:` calls `oracle.info()` (free, at most 8 calls), which returns p, a4, a6, the prime order n of P, the cofactor h and the points P and Q = m·P, every number as decimal text. It returns m as exactly 16 bytes, most significant byte first.
+2. **Run the same program on a curve that is not anomalous.** The same game on the other curve of the same family, which has p + 2 = h·n points (n a prime of at least 112 bits, h < 2^16). This curve passes both checks of Exhibit 5.
+
+A game is won when the number is smaller than n **and** the lab's independent verifier ([`src/check/verify.ts`](src/check/verify.ts)) finds that the number times P is Q. A wrong type, a wrong length, an argument to `info()`, a ninth call, an exception or a timeout ends the run as an error, never as a win.
+
+Counting the points of a 128-bit curve by enumeration is out of reach, so the game takes its curves from one family whose number of points is known in advance: primes p = (1 + 19v²)/4 and the curves y² = x³ − 608c²·x + 5776c³ with j = −884736, which have complex multiplication by the integers of Q(√−19) and therefore p or p + 2 points. Each game proves which one it drew by multiplying a point (p·P = O for the first exercise; h·R ≠ O and n·h·R = O for the second). The lab's own functions test the primes, check the curve, draw the point and the secret, run the two checks of Exhibit 5 and judge the answer. The game is in [`src/challenge/smart-lift.ts`](src/challenge/smart-lift.ts).
+
+Predicted results, from the theory: the worked program (Hensel lift, two multiplications by p − 1 modulo p², one division) wins every game of the first exercise; it fails only if the lift is the canonical one, about 1 chance in p. The starter answers m = 1 and wins with a chance of 1 in n − 1, about 2^-127. The control, the worked program without the Hensel step, puts P and Q on two different lifts and wins no game. On the second curve the same program wins no game, because p·P′ is not the point at infinity modulo p. Baby-step giant-step would need about 2^65 curve operations on the first curve and more than 2^56 on the second.
+
+The take-home **Python kit** (`weak-curves-python-kit.zip`, built from [`python/`](python/)) plays the same two games with the Python standard library only: starters, worked solutions, `run_game.py`, an independent `oracle.py` and its own tests. The expected values in [`python/fixtures/smart-lift.json`](python/fixtures/smart-lift.json) were computed with PARI/GP: Monnerat's published example (m = 123), Miyaji's published 128-bit curve, one PARI-counted game of each exercise and two refused twist orders.
 
 ## When to Use It
 
@@ -77,12 +95,13 @@ Pairing-friendly curves invert the second condition deliberately: BLS12-381 and 
 npm install
 npm run dev              # http://localhost:5173/crypto-lab-weak-curves/
 npm run build            # maintenance controls + typecheck + production build
-npm test                 # 111 unit tests (Vitest)
+npm test                 # 13 Python kit tests, then 119 unit tests (Vitest)
 npm run test:maintenance # 17 repository-structure controls
 npm run test:a11y        # WCAG 2.1 AA axe gate (builds first)
 npm run test:claims      # the claims suite, incl. the negative claim
-npm run test:e2e:all     # both browser projects
+npm run test:e2e:all     # all three browser projects (a11y, claims, challenge)
 npm run test:mutation    # the §4.1c mutation ledger: 9 patches, applied and restored
+npm run test:challenge-mutations  # 53 deliberate mistakes in the Challenge game, each caught by a named test
 ```
 
 ## Related Demos
@@ -95,21 +114,23 @@ npm run test:mutation    # the §4.1c mutation ledger: 9 patches, applied and re
 
 ## Build & Verify
 
-**157 tests in total**, all run in CI before any deploy.
+**194 tests in total**, all run in CI before any deploy.
 
-- **111 unit tests** (Vitest, colocated `src/**/*.test.ts`).
+- **119 unit tests** (Vitest, colocated `src/**/*.test.ts`), 8 of them for the Challenge game in [`src/challenge/smart-lift.test.ts`](src/challenge/smart-lift.test.ts).
   - **The published worked examples are the reference values.** [`src/attack/smart.test.ts`](src/attack/smart.test.ts) asserts Smart's lift digits (20 and 40), his `ψ` values (19 and 3) and `m = 16`, and Monnerat's (digits 308 and 561, `ψ` values 367 and 305, `m = 123`) — taken from the papers and independently recomputed twice before this lab was written, never read off this implementation.
   - **The MOV instances were generated for this lab** — no publication prints them — and are **self-certifying**: [`src/attack/mov.test.ts`](src/attack/mov.test.ts) and [`src/attack/pairing.test.ts`](src/attack/pairing.test.ts) assert `l·P = R` by scalar multiplication, which uses no pairing code, alongside `p` prime and `≡ 3 (mod 4)`, `n` prime and dividing `p + 1`, `n·P = O`, `α^n = 1`, `α ≠ 1`, `β = α^l`, and bilinearity `e(aP, φ(P)) = e(P, φ(P))^a` over 20 random `a`.
   - **Every fail-closed path is a named test**: each precondition refusal, `p` not prime, `p = 2` or `3`, a singular curve, a point off the curve, `P = O`, a point with `y = 0`, `Q` outside the subgroup, `m = 0`, `m = 1`, `m = p − 1`, an embedding degree above the cap, and `p` above the enumeration cap.
   - **Invariants are tested as invariants**: the verifier's import list is asserted on the source, the attacker is constructed before the secret exists, and a source scan proves the global pseudo-random generator is referenced nowhere in executing code under `src/`.
 - **17 repository-structure controls** ([`tests/maintenance-controls.node.mjs`](tests/maintenance-controls.node.mjs)), run by `npm run build` so a drift fails the build rather than the deploy: every action commit-pinned, the Pages credentials confined to the deploy job, the gate the auto-merge runs being the gate the deploy runs, the Playwright port unique and strict, and the mutation ledger still applicable to the source.
 - **27 claims tests** ([`e2e/claims.spec.ts`](e2e/claims.spec.ts)) — what the page *says*. Each recomputes the claim from the page's own raw inputs **by a different route than the source takes**: the point count by Euler's criterion rather than the page's residue table, modular inverses by Fermat rather than extended Euclid, the embedding degree by checking that no smaller `k` works, `m·P = Q` by a ladder written out in the spec, `β = α^l` in `F_{p²}`, and both operation counts derived from the binary expansion of `p − 1`. Plus evidence retirement, the no-op guard, the `[hidden]` probe, a check that no verdict wording escapes a marker, and a check that no marker id is rendered twice.
-- **2 accessibility tests** ([`e2e/a11y.spec.ts`](e2e/a11y.spec.ts)) — `@axe-core/playwright` over the **production build**, at desktop and 380px, driven through ~40 real states including every refusal path. The oracle is wider than axe: `violations` **and** `incomplete`, arithmetic composite-aware contrast (including inside `aria-hidden` subtrees), WCAG 1.4.11 non-text contrast ratcheted against an empty baseline, 1.4.10 reflow, keyboard reachability of the one scroll region, and a reduced-motion end-state check. **Zero violations.**
+- **13 Python kit tests** ([`python/tests/test_kit.py`](python/tests/test_kit.py)), run by `npm test`: the PARI/GP fixture reproduced, the worked solution winning fresh games, the control and the second curve losing, each win condition, the limits and `run_game.py` as a command.
+- **16 Challenge browser tests** ([`e2e/challenge.spec.ts`](e2e/challenge.spec.ts)): the last tab and its links, the solution winning 10 of 10 games in the page, the starter, the control and the second curve winning none, every misuse an error, sharing, and axe at three widths. [`scripts/challenge-mutations.mjs`](scripts/challenge-mutations.mjs) lists 53 deliberate mistakes in the game; `npm run test:challenge-mutations` requires each to be caught by its named test.
+- **2 accessibility tests** ([`e2e/a11y.spec.ts`](e2e/a11y.spec.ts)) — `@axe-core/playwright` over the **production build**, at desktop and 380px, driven through ~40 real states including every refusal path and the Challenge tab before a run, after a finished batch and after an error. The oracle is wider than axe: `violations` **and** `incomplete`, arithmetic composite-aware contrast (including inside `aria-hidden` subtrees), WCAG 1.4.11 non-text contrast ratcheted against an empty baseline, 1.4.10 reflow, keyboard reachability of the one scroll region, and a reduced-motion end-state check. **Zero violations.**
 - **The §4.1c mutation ledger** ([`mutations/registry.json`](mutations/registry.json), [`mutations/run.mjs`](mutations/run.mjs)) — **9 of 9 killed**. Each mutation is a concrete patch, not a sentence describing one, and a kill requires all five of: the unmutated baseline passed in the same run; the patch changed the file; the mutated source still type-checked; the built bundle's hash moved; and the *owning* test failed, not a build error or a dead server. Every `observed` record in that file was written by the runner, never typed. The ninth exists only to prove the accessibility gate itself bites: it degrades the one token every control boundary on the page draws its edge from, and the 1.4.11 oracle — the only oracle that can see it, since axe has no rule for non-text contrast — catches it.
 
 ## Performance
 
-Everything runs in the browser in `BigInt`, with no backend and no network I/O after the static load. The production bundle is 53 kB of JavaScript (20 kB gzipped) and 8.9 kB of CSS (2.6 kB gzipped), with no runtime dependencies.
+Everything runs in the browser in `BigInt`, with no backend. The six exhibits load as 57 kB of JavaScript (22 kB gzipped) and 11 kB of CSS (3.1 kB gzipped), with no runtime dependencies and no network I/O after that static load. The Challenge tab fetches its own chunk from this site the first time it opens (82 kB of JavaScript, 27 kB gzipped, and 21 kB of CSS), and the Python runtime, Pyodide, also served from this site, only on the first Run.
 
 Point counting is `O(p)` and capped at `p = 20,000`; the anomalous-curve search is capped at `p = 4,000` because it expects about `2√p` attempts. Smart's attack is two scalar multiplications modulo `p²` and completes instantly at any size this lab allows. The largest MOV instance has a 32-bit `n`, so baby-step giant-step tabulates `⌈√n⌉ = 50,930` field elements — a fraction of a second, and the slowest thing the page does.
 

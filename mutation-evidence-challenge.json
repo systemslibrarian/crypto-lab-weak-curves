@@ -1,0 +1,328 @@
+{
+  "recordedAt": "2026-12-22T19:27:41.218Z",
+  "testFile": "src/challenge/smart-lift.test.ts",
+  "sourceSha256": "747bc8afa85331aeb9041889278fbff6c942a52d9558893b6cded8482e73b1d5",
+  "baselineArtifactSha256": "b48f0510752ed4d716fe1290eab8c44f1412d4c3c2d83c4bcb16ac83b7ce18b3",
+  "restoredArtifactSha256": "b48f0510752ed4d716fe1290eab8c44f1412d4c3c2d83c4bcb16ac83b7ce18b3",
+  "mutations": [
+    {
+      "name": "n itself counts as in range",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "c69739dfd6467c316afa658d92b2f7b0f4bca032a63bd07215a7172280766930",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "every number counts as the right point",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "a3117cf5c781f61ae33e58bed847ed2b7ebc631b47f39f10a1c596e6ca409855",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "the number is checked against P instead of Q",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "d5440d509a38bea22ecaaade5331e7b92865969855a6f11a581feeaf48a1eeff",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "n − m counts as m",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "487c284c40fa1715520ace2c5f857ff26e030b6bac3cb0e6b8775b6a2a794783",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "the range is dropped from the win",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "a7dfb36159e0289439f356277597a34751f6cd9412e42da0fb768ed1b65824d5",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "the right point is dropped from the win",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "1e88c71ee920b2daa2d8c3488f00c98e027ef43003ad5d96cce157920caa241e",
+      "failedTest": "needs the right point and a number in range, each on its own"
+    },
+    {
+      "name": "the game reports a win for the right point alone",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "fca4f643355b1acb544dea5a84797aa5afcf5f6473dc4b352b3fe262d125ad13",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    },
+    {
+      "name": "p is disclosed wrongly",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "6118bd47fc78139760a65cf5ed3703b9153f904dc1810dde4560c483ace041ec",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "a4 is disclosed wrongly",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "c594c86ceaaf57fa934af0fde52026178d684873c0c80da1f11766e83e9c28f9",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "a6 is disclosed wrongly",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "f36f94becf779de6fa39ff5865e640f32a74b9bd6ad7edb95ca96cd0ad4c38c9",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "n is disclosed as p",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "ecd3e578c13486fbbb65dc658618bd5135803d668b3cf15feebd0f555b703587",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "the cofactor is not disclosed",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "d82d7636102adf21dbd1bb254524f8c7a1b89ed755e7be29a0980781ba486857",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "P is disclosed as Q",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "2caac1e1c94752dab1270724e8e8d4e4e6b8189aad23d543d6b35d485e0ab4c6",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "Q is disclosed as P",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "3229ff474dbfcc2567de110c57449b74798d8bcf08d9867888ecdd20038e058d",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "info() also discloses the secret",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "e3ccc8487565a29c5a6b3117a944a2696df738ebe353de381120465860012b51",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "nine free calls instead of eight",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "1f56cd2444dbd665fd0148f5e9a1379fd278efe144064388713d0e0df75af22f",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "one free call too many",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "da914cb007c34c5ae2eb68675ec03fbc2ae5eb9823ddbdd793cfc4c96e86bcdf",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "an argument to info() is accepted",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "2f10117c184bb4368d014ee12bfbbc5b02f6f0dc36dcc7d02ce503e0979f1e92",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "info(None) is refused",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "638ea482d0e3b8db671153f5fd907db428a45c772386489b72f650d3500674dd",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "True or False is not named",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "c7c7de1713e9a1c31d279469a78b482ea18c412a751fdc1f436e11436c344ad6",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "a list with one item counts as no argument",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "2cb5c06351c8d5cdd5bc7ccfdb8b16fc95583bf3b3838645a136d6054e92fa2b",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "answers of 32 bytes",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "5e7c06b3b3a5e94cf33a1fefe5cd1b56fd6062476903f253f4742a2673086ce6",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "shorter answers are accepted",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "8afc032c9878015acabb4353d2887bcc953a1b7b41593e0f24e43aea121f791f",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "text is read as a number",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "365e45bafb4fd7a54de1cb831e809ae5c818e1dfde61559c9ebe0c258ab5f749",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the bytes are read least significant first",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "20b56d6d269eefff55097aa18be2af7adec41173e18324472144b11f1f40dffa",
+      "failedTest": "stops the game on a wrong return type, a wrong length, an argument to info() or too many calls"
+    },
+    {
+      "name": "the family of D = 11",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "1c253402498b265ef4983821bddd485a3742f27c0dc7e890692206cc049f7a61",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "another base curve",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "1fd798c22496229d785252bc424ee9f91b2a5bf09a42f424ac298717f351190c",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "primes of 127 bits",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "3cbba85ba18be270e59ad195a07aa5d9f02823eab09a2c03ce4d3f1dce180986",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "the smallest v gives a p below 2^127",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "4e33509b22ae66cb81df12f96962f929c647192f7a817c9e933fd9f22d614661",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "the largest v gives p + 2 of 129 bits",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "6bc133cd9d463f2dc86d827b155f94936f69ce8b785e9dec829b5f29ce14d22d",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "the prime of the family is computed wrongly",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "d4534de9f3d48c2cf586f737fec8f784b7c9c99745a889de5499306cd62f987d",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "a6 uses c² instead of c³",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "1e3806135c08cf205770b9bceb68c82bff8489d682d768a5a2500e0a265c9c94",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "the cofactor may hold primes up to 2047",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "f0a73ffb95f98f9e5cfe4b3b335eec01b24b35fa882e0d8a12c93a49263702b6",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "a cofactor up to 2^20",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "9ae0fcfe07fcc7ed1afbe6880864ed029c0bcb4899be9781098d1d62a8b35782",
+      "failedTest": "pins the limits, the family and the values that info() discloses"
+    },
+    {
+      "name": "a large cofactor is accepted",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "7537b0bed34282feb5137fb28b32ff8f64496d377196cf124bfb070009e14d46",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "n need not be prime",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "ba68124a6b63bfb53bb1062aa99ac47aa9f61a51b753b67e1af15731e08fa199",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "the cofactor is not removed from P",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "56a4dc19833797706b477f69dc91238c1b976ea6f67614d0f431918bd24846b4",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "the first exercise takes the curve with p + 2 points",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "eabb6ff669d39026920acbf3d08afc72bcdc5410a7eaa811d545136b13ba7928",
+      "failedTest": "reproduces the PARI/GP games and the published examples"
+    },
+    {
+      "name": "every game of the second exercise is a game of the first",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "f7db943915fde8adb875e981f49fd003c1dad2f291be04182e3924ea1299be49",
+      "failedTest": "is won by Smart’s attack in fresh games and never without the Hensel step"
+    },
+    {
+      "name": "every game has the same prime",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "3b23dd4560a750f22fe2a7d1f0e47226f54bc9272d0b84c34f7250b4b49aec49",
+      "failedTest": "draws a new prime, curve, point and secret for every game"
+    },
+    {
+      "name": "c is 1 or 2",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "398cd477e1256ea717bdad1e643999f8dc23730f9e97da93ccf2792b74e296c3",
+      "failedTest": "draws a new prime, curve, point and secret for every game"
+    },
+    {
+      "name": "the point is drawn from a fixed source",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "b17419ce2e70ca0970b7931af982f2dda9d11666000da17f844faba9b0bf6d4e",
+      "failedTest": "draws a new prime, curve, point and secret for every game"
+    },
+    {
+      "name": "the secret is always n − 7",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "3d9ffe35f567b5c37c69653a9373318e718acdf7f0a7b50a0db1a54983e1ceda",
+      "failedTest": "draws a new prime, curve, point and secret for every game"
+    },
+    {
+      "name": "the secret comes from the lower half of the range",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "ae575f9351477355caef970e595bd6e296da41d3ec64058dae8ac7ee6e04d5ad",
+      "failedTest": "draws a new prime, curve, point and secret for every game"
+    },
+    {
+      "name": "a win is announced as a loss",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "9ca328f9a137403a624b584353b83a2d5cb8079936b95d52b69d0912610e4d95",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the second curve is described as the first",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "4060f11110a5f6ad4e0eb224c58b42e114417be624d7bd8f7b853a82ff6a281b",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the second curve gives no reason",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "d1b4ef7493e6f41d2fa0dbb8db932ef770a7ab713f2818955319aff86caba7da",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a number that is too large is called wrong",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "5106c08e43317e4455f43d80a68a769b0b7968fa4a772f5d3307f49d045df04e",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record names the wrong secret",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "d3cfe528ca5ab286568e77c6eb372b73168d1e336c98d3608bcd0d56025761f3",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    },
+    {
+      "name": "the record shows the reduced answer",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "de2b7a9ce79c64081d96caf65ea6ae3551e12552de2575fbf4a4239cc09ad02b",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    },
+    {
+      "name": "the record swaps the two conditions",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "2f4195111a9f44d3162131c773909e7edc5345d7a86e1ddb0ab49acb8297e0d2",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    },
+    {
+      "name": "the record drops the check n ≠ p",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "99f32957c8f19e08e597674b6d0a860cd4004b7f2269a3fa6290e8ed24516a0a",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    },
+    {
+      "name": "the record says every curve passes",
+      "file": "src/challenge/smart-lift.ts",
+      "artifactSha256": "7da0305c11526e4a09c17aca46f00a1019ef3defca9de68da84cb5e2e9f44eb8",
+      "failedTest": "records the secret, the answer and both checks of Exhibit 5 after the game"
+    }
+  ],
+  "allKilled": true
+}

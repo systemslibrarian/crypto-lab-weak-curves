@@ -19,3 +19,4 @@ CRYPTO-LAB-TEMPLATE*.md
 brief.md
 *-brief.md
 _MASTER-TEMPLATE.md
+__pycache__/

@@ -41,9 +41,9 @@ body {
 #app a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 #app code { font-family: var(--mono); }
 #app :is(button, input, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-#app h2 { font-size: 1.35rem; margin: 0 0 0.5rem; }
-#app h3 { font-size: 1.05rem; margin: 0.6rem 0 0.2rem; }
-#app p { margin: 0 0 0.6rem; }
+#app h2:where(:not(#challenge *)) { font-size: 1.35rem; margin: 0 0 0.5rem; }
+#app h3:where(:not(#challenge *)) { font-size: 1.05rem; margin: 0.6rem 0 0.2rem; }
+#app p:where(:not(#challenge *)) { margin: 0 0 0.6rem; }
 #app q { quotes: "“" "”"; }
 
 /* ---------- hero (this lab owns it; fleet-consistent by review) ---------- */
@@ -206,6 +206,62 @@ body {
 /* ---------- compute-both-sides comparison ---------- */
 .both-sides { display: grid; gap: 0.5rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.8rem; }
 .both-sides-eq { margin: 0; font-size: 0.88rem; color: var(--text-dim); }
+
+/* ---------- Student Challenge (the shared panel brings its own stylesheet) ---------- */
+/* The callout is static HTML, so it is styled here, in the first-paint CSS. The panel itself is the
+   last tab, #panel-challenge, and arrives in its own chunk. The element rules near the top of this
+   file (#app h2, h3 and p) skip the panel, so that it keeps the shared sizes and margins. */
+#app > .challenge-callout {
+  margin: 0 0 1rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+}
+#app > .challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. The control border is
+     --control-border lifted toward --text, so that every control edge clears 3:1 on the raised
+     decks as well as on the panel. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-text);
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: color-mix(in srgb, var(--control-border) 80%, var(--text));
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--surface-2);
+  --student-ok: var(--ok);
+  --student-ok-bg: color-mix(in oklab, var(--ok) 16%, var(--surface));
+  --student-ok-ink: var(--text);
+  --student-warning: var(--alarm-text);
+  --student-warning-bg: color-mix(in oklab, var(--alarm) 12%, var(--surface));
+  --student-alarm: var(--bad);
+  --student-alarm-bg: color-mix(in oklab, var(--bad) 15%, var(--surface));
+  --student-alarm-ink: var(--text);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  /* The box of an exhibit's .controls card: the same border, radius and padding. */
+  box-sizing: border-box;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+/* The sticky site header must not cover the panel's title when a link opens it. A #challenge link
+   scrolls to the tab panel, and a shared-program link scrolls to #challenge inside it. */
+.challenge-shell, #challenge { scroll-margin-top: 5rem; }
+/* Code in the worked solution and in the game record keeps the text size, without a chip, and every
+   sign stays the sign a student types (no ligatures for ->, <= or ==). */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {
