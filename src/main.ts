@@ -75,7 +75,13 @@ function openTabByHand(key: PanelKey): void {
 function wireTabs(): void {
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => openTabByHand(tab.dataset.panel as PanelKey));
+    // A click (or Enter or Space) on a tab in the exhibit strip opens its panel and brings the panel's top
+    // to just under the sticky top bar (the panel's scroll-margin-top). The arrow keys only switch tabs.
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.panel as PanelKey;
+      openTabByHand(key);
+      panelEl(key).scrollIntoView({ block: 'start' });
+    });
     // Roving tabindex with arrow keys (WAI-ARIA tabs pattern).
     tab.addEventListener('keydown', (e) => {
       let next = -1;

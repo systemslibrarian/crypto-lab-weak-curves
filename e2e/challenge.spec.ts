@@ -95,7 +95,10 @@ test.describe('Python Challenge, the tab', () => {
     const address = (): string => new URL(page.url()).hash;
 
     await page.goto('./');
-    await expect(page.getByRole('tab').last()).toHaveText('Challenge');
+    // The exhibit strip shows the number 07 above the title; the number is aria-hidden, so the tab is
+    // named by its title alone.
+    await expect(page.getByRole('tab').last()).toHaveAccessibleName('Challenge');
+    await expect(page.getByRole('tab').last()).toHaveText('07 Challenge');
     await expect(panel).toBeHidden();
     await tab.click();
     await expect(panel).toBeVisible();

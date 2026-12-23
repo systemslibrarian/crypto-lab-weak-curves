@@ -19,8 +19,10 @@ import type { Page } from '@playwright/test';
  * or dies by fill-vs-surround (which the gold accent does not clear on the
  * white light-theme surface); `.seg-btn` declares `border: none` and leans on
  * its `.seg` wrapper, whose border is the decorative `--border` divider; and
- * `.tab-btn.active` overrides to `--accent-ink`, the fix from that same
- * commit. This oracle judges each control as painted, at every driven state —
+ * the exhibit strip's tabs (`.exhibit-strip-item`) draw their top and left
+ * edges in `--strip-line`, `--control-border` lifted toward `--text`, with a
+ * 3px accent underline on the selected tab. This oracle judges each control
+ * as painted, at every driven state —
  * including the rejected-preset and `aria-invalid` recolourings only the
  * drive reaches.
  *
@@ -501,19 +503,16 @@ export async function auditNonText(page: Page, within = 'body *'): Promise<NonTe
       // delineated by one side only — elsewhere in this fleet that reported
       // 1.12:1 for a selected tab whose entire boundary was a 3px
       // `border-bottom` underline, the ARIA tab pattern's normal delineator.
-      // This lab's tabs happen to paint all four sides today; the per-side
-      // walk is what keeps that an implementation detail rather than a
-      // load-bearing assumption.
+      // This lab's tabs paint their top and left sides, and the selected one
+      // its bottom too; the per-side walk is what keeps that an implementation
+      // detail rather than a load-bearing assumption.
       //
       // A side also has to be OPAQUE ENOUGH TO PAINT. `border: 1px solid
       // transparent` is a layout spacer, not a delineator — it reserves the
       // 1px a coloured state will later occupy so nothing shifts. This page
-      // uses exactly that on `.tab-btn`, whose ACTIVE state fills the border
-      // in with `--accent-ink`; counting the transparent spacer as a border
-      // would make the five unselected tabs — no fill, no painted edge,
-      // identified by their text alone, exactly the case the "is it trying to
-      // draw itself as a control?" test below exists to exclude — report
-      // 1.00:1 apiece.
+      // uses exactly that on the exhibit strip's tabs, whose 3px bottom border
+      // stays transparent until the tab is selected; counting that spacer as
+      // a border would measure an edge the page never paints.
       const SIDES = ['top', 'right', 'bottom', 'left'] as const;
       const paintedSides = SIDES.filter((side) => {
         if (parseFloat(cs.getPropertyValue(`border-${side}-width`) || '0') <= 0) return false;

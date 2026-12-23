@@ -538,8 +538,9 @@ export async function scan(page: Page, label: string): Promise<void> {
   // The landmark four are wanted because they are best-practice rather than
   // WCAG-tagged, so `withTags` alone does not reach them — and this page has
   // the shape they catch: a sticky `<header role="banner">` above a
-  // `<div id="app">` holding an `<aside class="cl-hero-why">`, two `<nav>`s,
-  // one `<main>` and a footer.
+  // `<div id="app">` holding an `<aside class="cl-hero-why">`, two `<nav>`s
+  // (the exhibit strip and Related demos; the top bar has a third), one
+  // `<main>` and a footer.
   const wcag = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   const landmarks = await new AxeBuilder({ page })
     .withRules(['landmark-no-duplicate-banner', 'landmark-unique', 'landmark-one-main', 'landmark-complementary-is-top-level'])
@@ -629,8 +630,8 @@ async function stepToEnd(page: Page, prefix: string): Promise<void> {
  *
  *  - HOVER IS A STATE, AND IT PERSISTS AFTER A CLICK. `:hover` stays on the
  *    element under the pointer after `page.click()` resolves, so it is the state
- *    a reader occupies the instant after pressing a button — and `.tab-btn:hover`
- *    and `.cl-btn:hover` both repaint their fill.
+ *    a reader occupies the instant after pressing a button — and
+ *    `.exhibit-strip-item:hover` and `.cl-btn:hover` both repaint their fill.
  *
  *  - NO FIXED TIMEOUTS. Every wait is on a real DOM completion signal.
  */
@@ -811,7 +812,7 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
   await scanAt('a primary button hovered');
 
   await page.getByRole('tab', { name: /Count the points/ }).hover();
-  await scanAt('an inactive tab hovered — its surface-2 fill repainted');
+  await scanAt('an inactive tab hovered — its accent-tinted fill repainted');
 
   await page.locator('.cl-topbar .cl-btn').first().hover();
   await scanAt('a shared top bar control hovered');
