@@ -27,6 +27,91 @@
       "catalogRowAtCheck": 44026,
       "editionNote": "Cites the February 2023 final publication. The publisher lists potential future corrections in a December 2026 planning note; this check records bibliographic metadata, not an errata or security review.",
       "citation": "Lily Chen, Dustin Moody, Andrew Regenscheid, Angela Robinson, Karen Randall. Recommendations for Discrete Logarithm-based Cryptography: Elliptic Curve Domain Parameters. NIST SP 800-186, 2023."
+    },
+    {
+      "doi": "10.1007/s001459900052",
+      "title": "The Discrete Logarithm Problem on Elliptic Curves of Trace One",
+      "authors": [
+        "Nigel Paul Smart"
+      ],
+      "year": 1999,
+      "venue": "Journal of Cryptology 12(3), 193-196",
+      "catalogId": "CL10244",
+      "citation": "N. P. Smart. The Discrete Logarithm Problem on Elliptic Curves of Trace One. Journal of Cryptology 12(3), 1999, pp. 193-196.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s001459900052"
+    },
+    {
+      "doi": "10.1090/s0025-5718-98-00887-4",
+      "title": "Evaluation of discrete logarithms in a group of p-torsion points of an elliptic curve in characteristic p",
+      "authors": [
+        "Igor A. Semaev"
+      ],
+      "year": 1998,
+      "venue": "Mathematics of Computation 67(221), 353-356",
+      "catalogId": "CL10241",
+      "citation": "I. A. Semaev. Evaluation of Discrete Logarithms in a Group of p-Torsion Points of an Elliptic Curve in Characteristic p. Mathematics of Computation 67(221), 1998, pp. 353-356.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1090/s0025-5718-98-00887-4"
+    },
+    {
+      "doi": "10.1145/103418.103434",
+      "title": "Reducing elliptic curve logarithms to logarithms in a finite field",
+      "authors": [
+        "Alfred Menezes",
+        "Tatsuaki Okamoto",
+        "Scott A. Vanstone"
+      ],
+      "year": 1991,
+      "venue": "Proceedings of the 23rd Annual ACM Symposium on Theory of Computing (STOC '91), 80-89",
+      "catalogId": "CL10239",
+      "citation": "Alfred J. Menezes, Tatsuaki Okamoto, Scott A. Vanstone. Reducing Elliptic Curve Logarithms to Logarithms in a Finite Field. Proceedings of the 23rd Annual ACM Symposium on Theory of Computing (STOC '91), 1991, pp. 80-89.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/103418.103434",
+      "editionNote": "The conference version, as in the Master Catalog row. The journal version, IEEE Transactions on Information Theory 39(5), 1993, 1639-1646, doi:10.1109/18.259647, was also found on OpenAlex with the same title; the page's source note links that version."
+    },
+    {
+      "doi": "10.1090/s0025-5718-1994-1218343-6",
+      "title": "A Remark Concerning m-Divisibility and the Discrete Logarithm in the Divisor Class Group of Curves",
+      "authors": [
+        "Gerhard Frey",
+        "Hans-Georg Rück"
+      ],
+      "year": 1994,
+      "venue": "Mathematics of Computation 62(206), 865-874",
+      "catalogId": "CL10242",
+      "citation": "Gerhard Frey, Hans-Georg Rück. A Remark Concerning m-Divisibility and the Discrete Logarithm in the Divisor Class Group of Curves. Mathematics of Computation 62(206), 1994, pp. 865-874.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1090/s0025-5718-1994-1218343-6"
+    },
+    {
+      "doi": "10.1007/s00145-004-0315-8",
+      "title": "The Weil Pairing, and Its Efficient Calculation",
+      "authors": [
+        "Victor S. Miller"
+      ],
+      "year": 2004,
+      "venue": "Journal of Cryptology 17(4), 235-261",
+      "catalogId": "CL16438",
+      "citation": "Victor S. Miller. The Weil Pairing, and Its Efficient Calculation. Journal of Cryptology 17(4), 2004, pp. 235-261.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s00145-004-0315-8"
+    },
+    {
+      "doi": "10.1007/978-3-319-69453-5_30",
+      "title": "Solving Discrete Logarithms on a 170-Bit MNT Curve by Pairing Reduction",
+      "authors": [
+        "Aurore Guillevic",
+        "François Morain",
+        "Emmanuel Thomé"
+      ],
+      "year": 2017,
+      "venue": "Selected Areas in Cryptography – SAC 2016, LNCS 10532, 559-578",
+      "catalogId": "CL853",
+      "citation": "Aurore Guillevic, François Morain, Emmanuel Thomé. Solving Discrete Logarithms on a 170-Bit MNT Curve by Pairing Reduction. Selected Areas in Cryptography – SAC 2016, LNCS 10532, 2017, pp. 559-578.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-69453-5_30",
+      "editionNote": "The Master Catalog row gives 2016, the year of the SAC 2016 conference; OpenAlex gives 2017, the year the proceedings volume (LNCS 10532) appeared. Title and first author match."
     }
   ]
 }

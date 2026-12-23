@@ -104,14 +104,6 @@ npm run test:mutation    # the §4.1c mutation ledger: 9 patches, applied and re
 npm run test:challenge-mutations  # 53 deliberate mistakes in the Challenge game, each caught by a named test
 ```
 
-## Related Demos
-
-- [crypto-lab-twist-trap](https://systemslibrarian.github.io/crypto-lab-twist-trap/) — quadratic-twist and invalid-curve secret recovery: defeating validation by handing over a point that is not on the curve at all, where this lab breaks a point that is.
-- [crypto-lab-pairing-gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — BLS signatures on BLS12-381, where a small embedding degree is the feature rather than the flaw.
-- [crypto-lab-log-forge](https://systemslibrarian.github.io/crypto-lab-log-forge/) — generic discrete-logarithm algorithms, Pohlig–Hellman and index calculus: the `√n` baseline this lab measures against, and the sub-exponential family that makes the MOV transfer worth making.
-- [crypto-lab-isogeny-gate](https://systemslibrarian.github.io/crypto-lab-isogeny-gate/) — supersingular curves over a small field from the other direction, where `#E = p + 1` is the structure being walked rather than attacked.
-- [crypto-lab-key-exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/) — ECDH and what skipping parameter validation costs.
-
 ## Build & Verify
 
 **194 tests in total**, all run in CI before any deploy.
@@ -134,18 +126,38 @@ Everything runs in the browser in `BigInt`, with no backend. The six exhibits lo
 
 Point counting is `O(p)` and capped at `p = 20,000`; the anomalous-curve search is capped at `p = 4,000` because it expects about `2√p` attempts. Smart's attack is two scalar multiplications modulo `p²` and completes instantly at any size this lab allows. The largest MOV instance has a 32-bit `n`, so baby-step giant-step tabulates `⌈√n⌉ = 50,930` field elements — a fraction of a second, and the slowest thing the page does.
 
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Smart's attack on anomalous curves.** N. P. Smart. The Discrete Logarithm Problem on Elliptic Curves of Trace One. Journal of Cryptology 12(3), 1999, pp. 193-196. [doi:10.1007/s001459900052](https://doi.org/10.1007/s001459900052). Shows that the discrete logarithm on a curve over F_p with exactly p points (trace one) is easy to compute; Exhibit 2 steps through its worked example over F_43, and Exhibits 3 and 6 and the Challenge run the same lift.
+- **Independent anomalous-curve attack.** I. A. Semaev. Evaluation of Discrete Logarithms in a Group of p-Torsion Points of an Elliptic Curve in Characteristic p. Mathematics of Computation 67(221), 1998, pp. 353-356. [doi:10.1090/s0025-5718-98-00887-4](https://doi.org/10.1090/s0025-5718-98-00887-4). Shows, independently of Smart, that a logarithm in a subgroup of order p of a curve in characteristic p takes O(ln p) field operations: the case that the check n ≠ p in Exhibit 5 rules out.
+- **Original MOV reduction.** Alfred J. Menezes, Tatsuaki Okamoto, Scott A. Vanstone. Reducing Elliptic Curve Logarithms to Logarithms in a Finite Field. Proceedings of the 23rd Annual ACM Symposium on Theory of Computing (STOC '91), 1991, pp. 80-89. [doi:10.1145/103418.103434](https://doi.org/10.1145/103418.103434). Uses the Weil pairing to move an elliptic-curve logarithm into the multiplicative group of an extension field, in probabilistic polynomial time for supersingular curves; Exhibit 4 runs this transfer on a supersingular curve with embedding degree 2.
+- **Tate-pairing reduction.** Gerhard Frey, Hans-Georg Rück. A Remark Concerning m-Divisibility and the Discrete Logarithm in the Divisor Class Group of Curves. Mathematics of Computation 62(206), 1994, pp. 865-874. [doi:10.1090/s0025-5718-1994-1218343-6](https://doi.org/10.1090/s0025-5718-1994-1218343-6). Reduces the discrete logarithm in the m-torsion of a curve's divisor class group to a logarithm in a finite field with a variant of the Tate pairing, the pairing that Exhibit 4 computes in its reduced form.
+- **Miller's algorithm.** Victor S. Miller. The Weil Pairing, and Its Efficient Calculation. Journal of Cryptology 17(4), 2004, pp. 235-261. [doi:10.1007/s00145-004-0315-8](https://doi.org/10.1007/s00145-004-0315-8). Victor Miller's algorithm for computing the Weil pairing efficiently; the Miller loop in Exhibit 4 applies the same algorithm to the reduced Tate pairing.
+- **Pairing reduction at real size.** Aurore Guillevic, François Morain, Emmanuel Thomé. Solving Discrete Logarithms on a 170-Bit MNT Curve by Pairing Reduction. Selected Areas in Cryptography – SAC 2016, LNCS 10532, 2017, pp. 559-578. [doi:10.1007/978-3-319-69453-5_30](https://doi.org/10.1007/978-3-319-69453-5_30). Solves a discrete logarithm on a 170-bit MNT curve by moving it through a pairing into a finite field and solving it there: the transfer that Exhibit 4 can show only at toy size, carried out on a curve of 170 bits.
+- **Curve domain parameters.** Lily Chen, Dustin Moody, Andrew Regenscheid, Angela Robinson, Karen Randall. Recommendations for Discrete Logarithm-based Cryptography: Elliptic Curve Domain Parameters. NIST SP 800-186, 2023. [doi:10.6028/nist.sp.800-186](https://doi.org/10.6028/nist.sp.800-186). The published curve-domain-parameter reference for comparison with the small teaching models.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Twist Trap](https://systemslibrarian.github.io/crypto-lab-twist-trap/)
+- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
+- [Log Forge](https://systemslibrarian.github.io/crypto-lab-log-forge/)
+- [Isogeny Gate](https://systemslibrarian.github.io/crypto-lab-isogeny-gate/)
+- [Key Exchange](https://systemslibrarian.github.io/crypto-lab-key-exchange/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+The page and these two lists share `src/reading.json` and `src/related.json`. Run `npm run reading:write` after editing either; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
 ---
 
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-## Further reading
-
-<!-- BEGIN GENERATED FURTHER READING -->
-
-- **Curve domain parameters.** Lily Chen, Dustin Moody, Andrew Regenscheid, Angela Robinson, Karen Randall. Recommendations for Discrete Logarithm-based Cryptography: Elliptic Curve Domain Parameters. NIST SP 800-186, 2023. [doi:10.6028/nist.sp.800-186](https://doi.org/10.6028/nist.sp.800-186). The published curve-domain-parameter reference for comparison with the small teaching models.
-
-<!-- END GENERATED FURTHER READING -->
-
-The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

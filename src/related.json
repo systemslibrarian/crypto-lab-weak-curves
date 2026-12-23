@@ -1,0 +1,7 @@
+[
+  { "id": "twist-trap", "title": "Twist Trap" },
+  { "id": "pairing-gate", "title": "Pairing Gate" },
+  { "id": "log-forge", "title": "Log Forge" },
+  { "id": "isogeny-gate", "title": "Isogeny Gate" },
+  { "id": "key-exchange", "title": "Key Exchange" }
+]

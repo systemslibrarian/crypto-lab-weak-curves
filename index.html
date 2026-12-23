@@ -210,13 +210,34 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and defensive implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Smart&#39;s attack on anomalous curves.</strong> N. P. Smart. The Discrete Logarithm Problem on Elliptic Curves of Trace One. Journal of Cryptology 12(3), 1999, pp. 193-196. <a href="https://doi.org/10.1007/s001459900052" target="_blank" rel="noopener noreferrer">doi:10.1007/s001459900052</a>. Shows that the discrete logarithm on a curve over F_p with exactly p points (trace one) is easy to compute; Exhibit 2 steps through its worked example over F_43, and Exhibits 3 and 6 and the Challenge run the same lift.</li>
+      <li><strong>Independent anomalous-curve attack.</strong> I. A. Semaev. Evaluation of Discrete Logarithms in a Group of p-Torsion Points of an Elliptic Curve in Characteristic p. Mathematics of Computation 67(221), 1998, pp. 353-356. <a href="https://doi.org/10.1090/s0025-5718-98-00887-4" target="_blank" rel="noopener noreferrer">doi:10.1090/s0025-5718-98-00887-4</a>. Shows, independently of Smart, that a logarithm in a subgroup of order p of a curve in characteristic p takes O(ln p) field operations: the case that the check n ≠ p in Exhibit 5 rules out.</li>
+      <li><strong>Original MOV reduction.</strong> Alfred J. Menezes, Tatsuaki Okamoto, Scott A. Vanstone. Reducing Elliptic Curve Logarithms to Logarithms in a Finite Field. Proceedings of the 23rd Annual ACM Symposium on Theory of Computing (STOC &#39;91), 1991, pp. 80-89. <a href="https://doi.org/10.1145/103418.103434" target="_blank" rel="noopener noreferrer">doi:10.1145/103418.103434</a>. Uses the Weil pairing to move an elliptic-curve logarithm into the multiplicative group of an extension field, in probabilistic polynomial time for supersingular curves; Exhibit 4 runs this transfer on a supersingular curve with embedding degree 2.</li>
+      <li><strong>Tate-pairing reduction.</strong> Gerhard Frey, Hans-Georg Rück. A Remark Concerning m-Divisibility and the Discrete Logarithm in the Divisor Class Group of Curves. Mathematics of Computation 62(206), 1994, pp. 865-874. <a href="https://doi.org/10.1090/s0025-5718-1994-1218343-6" target="_blank" rel="noopener noreferrer">doi:10.1090/s0025-5718-1994-1218343-6</a>. Reduces the discrete logarithm in the m-torsion of a curve&#39;s divisor class group to a logarithm in a finite field with a variant of the Tate pairing, the pairing that Exhibit 4 computes in its reduced form.</li>
+      <li><strong>Miller&#39;s algorithm.</strong> Victor S. Miller. The Weil Pairing, and Its Efficient Calculation. Journal of Cryptology 17(4), 2004, pp. 235-261. <a href="https://doi.org/10.1007/s00145-004-0315-8" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-004-0315-8</a>. Victor Miller&#39;s algorithm for computing the Weil pairing efficiently; the Miller loop in Exhibit 4 applies the same algorithm to the reduced Tate pairing.</li>
+      <li><strong>Pairing reduction at real size.</strong> Aurore Guillevic, François Morain, Emmanuel Thomé. Solving Discrete Logarithms on a 170-Bit MNT Curve by Pairing Reduction. Selected Areas in Cryptography – SAC 2016, LNCS 10532, 2017, pp. 559-578. <a href="https://doi.org/10.1007/978-3-319-69453-5_30" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-69453-5_30</a>. Solves a discrete logarithm on a 170-bit MNT curve by moving it through a pairing into a finite field and solving it there: the transfer that Exhibit 4 can show only at toy size, carried out on a curve of 170 bits.</li>
       <li><strong>Curve domain parameters.</strong> Lily Chen, Dustin Moody, Andrew Regenscheid, Angela Robinson, Karen Randall. Recommendations for Discrete Logarithm-based Cryptography: Elliptic Curve Domain Parameters. NIST SP 800-186, 2023. <a href="https://doi.org/10.6028/nist.sp.800-186" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-186</a>. The published curve-domain-parameter reference for comparison with the small teaching models.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-twist-trap/">Twist Trap</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/">Pairing Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-log-forge/">Log Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-isogeny-gate/">Isogeny Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-key-exchange/">Key Exchange</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
         <p>
@@ -232,14 +253,6 @@
           <a href="https://www.secg.org/sec1-v2.pdf">SEC 1 v2.0, §3.1.1.2.1 and Annex B.1</a>.
           Secondary overview: <a href="https://ceoeconomy.com/article/elliptic-curve-cryptography-explained-ecdsa-bitcoin-quantum">CEO Economy, Elliptic curve cryptography explained (10 December 2026)</a>.
           The attacks demonstrated here are the named historical attacks; this lab does not demonstrate the recent undisclosed findings discussed in that article.
-        </p>
-        <p class="footer-links">
-          Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-twist-trap/" target="_blank" rel="noopener noreferrer">crypto-lab-twist-trap</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/" target="_blank" rel="noopener noreferrer">crypto-lab-pairing-gate</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-log-forge/" target="_blank" rel="noopener noreferrer">crypto-lab-log-forge</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-isogeny-gate/" target="_blank" rel="noopener noreferrer">crypto-lab-isogeny-gate</a> ·
-          <a href="https://systemslibrarian.github.io/crypto-lab-key-exchange/" target="_blank" rel="noopener noreferrer">crypto-lab-key-exchange</a>
         </p>
         <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
