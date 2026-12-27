@@ -33,6 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY_PATH = join(ROOT, 'mutations', 'registry.json');
@@ -53,9 +54,11 @@ function run(command, args, env = {}) {
       env: { ...process.env, ...env },
       maxBuffer: 64 * 1024 * 1024,
     });
-    return { ok: true, output: stdout };
+    // CI=1 makes Vitest colour its output even through a pipe. Strip it once, here, so the
+    // count, the failing-test names and the excerpts are all read from plain text.
+    return { ok: true, output: stripVTControlCharacters(stdout) };
   } catch (error) {
-    return { ok: false, output: `${error.stdout ?? ''}${error.stderr ?? ''}` };
+    return { ok: false, output: stripVTControlCharacters(`${error.stdout ?? ''}${error.stderr ?? ''}`) };
   }
 }
 

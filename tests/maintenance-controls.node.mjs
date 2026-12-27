@@ -191,6 +191,7 @@ test('every mutation in the ledger is a concrete, currently applicable patch (te
   // good bundle: the suite then passes green against unmutated code, which is
   // the exact false negative §4.1c exists to prevent.
   const inFlight = process.env.MUTATION_IN_FLIGHT ?? '';
+  assert.match(code(read('mutations/run.mjs')), /stripVTControlCharacters\(/, 'the runner must strip Vitest colour before it counts tests');
   assert.ok(Array.isArray(registry.mutations) && registry.mutations.length >= 8);
   if (inFlight) {
     assert.ok(registry.mutations.some((m) => m.id === inFlight), `MUTATION_IN_FLIGHT names no record: ${inFlight}`);
