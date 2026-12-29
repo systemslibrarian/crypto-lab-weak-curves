@@ -106,7 +106,7 @@ npm run test:challenge-mutations  # 53 deliberate mistakes in the Challenge game
 
 ## Build & Verify
 
-**194 tests in total**, all run in CI before any deploy.
+**201 tests in total** (119 + 17 + 27 + 20 + 16 + 2), all run in CI before any deploy.
 
 - **119 unit tests** (Vitest, colocated `src/**/*.test.ts`), 8 of them for the Challenge game in [`src/challenge/smart-lift.test.ts`](src/challenge/smart-lift.test.ts).
   - **The published worked examples are the reference values.** [`src/attack/smart.test.ts`](src/attack/smart.test.ts) asserts Smart's lift digits (20 and 40), his `ψ` values (19 and 3) and `m = 16`, and Monnerat's (digits 308 and 561, `ψ` values 367 and 305, `m = 123`) — taken from the papers and independently recomputed twice before this lab was written, never read off this implementation.
