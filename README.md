@@ -4,7 +4,7 @@
 
 Two elliptic-curve discrete-logarithm breaks, run live in the browser on real (toy-sized) curves: Smart's lifting attack on a trace-one curve, and the MOV reduction on a supersingular curve. The published worked examples are reproduced, every recovered logarithm is re-checked by an independent scalar multiplication, and the two group orders that make a valid-looking curve worthless are computed rather than asserted.
 
-> **Not production cryptography — a teaching demo.** Everything runs in your browser; nothing is stored or transmitted, and there is no backend. The curves are toy-sized so the arithmetic stays readable. This page proves nothing about any deployed curve beyond the two checks in Exhibit 5.
+> **Not production cryptography — a teaching demo.** Everything runs in your browser; nothing is transmitted, there is no backend, and the only thing stored is the dark-theme setting. The curves are toy-sized so the arithmetic stays readable. This page proves nothing about any deployed curve beyond the two checks in Exhibit 5.
 
 ## What It Is
 
