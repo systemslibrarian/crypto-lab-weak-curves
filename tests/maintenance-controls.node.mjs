@@ -149,10 +149,13 @@ test('a deployment carries and verifies exact source provenance', () => {
 
 test('the Playwright port is this lab\'s own, strict, and the same in every slot (template §4.1)', () => {
   const config = code(read('playwright.config.ts'));
-  const ports = [...config.matchAll(/localhost:(\d+)\//g)].map((m) => m[1]);
+  // One PORT constant feeds every slot. Its default is this lab's own port; LAB_PORT moves it
+  // only on a shared machine, and CI never sets it.
+  assert.match(config, /const PORT = process\.env\.LAB_PORT \?\? '4236';/);
+  const ports = [...config.matchAll(/localhost:(\$\{PORT\}|\d+)\//g)].map((m) => m[1]);
   assert.ok(ports.length >= 2, 'the config must name the port in both the baseURL and the webServer url');
-  assert.ok(ports.every((p) => p === '4236'), `ports ${ports}`);
-  assert.match(config, /--port 4236 --strictPort/);
+  assert.ok(ports.every((p) => p === '${PORT}'), `ports ${ports}`);
+  assert.match(config, /--port \$\{PORT\} --strictPort/);
   // Never the Vite default: a shared port means reuseExistingServer can scan
   // another lab's preview, or an unmutated checkout during a mutation check.
   assert.doesNotMatch(config, /4173/);
@@ -163,7 +166,11 @@ test('the verifier imports nothing from the attack modules, and no attack module
   const verify = read('src/check/verify.ts');
   const imports = [...verify.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
   assert.deepEqual(imports, ['../ec/curve']);
+  // The pairing checker of Exhibit 7 is held to the same rule: types from the curve module only.
+  const checker = read('src/check/bilinear.ts');
+  assert.deepEqual([...checker.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]), ['../ec/curve']);
   for (const file of ['src/attack/smart.ts', 'src/attack/mov.ts', 'src/attack/pairing.ts', 'src/attack/bsgs.ts']) {
+    assert.doesNotMatch(read(file), /from '\.\.\/check\/bilinear'/, `${file} must not import the pairing checker`);
     assert.doesNotMatch(read(file), /from '\.\.\/check\/verify'/, `${file} must not import the verifier`);
     assert.doesNotMatch(read(file), /from '\.\.\/secret\//, `${file} must not import the secret module`);
   }
@@ -175,7 +182,7 @@ test('no HTML-string sink anywhere under src/ui (every node is built by the elem
   // DOES, and a file that says in prose it uses no such sink must not thereby
   // become a failure — that is how a true comment gets deleted to go green.
   const sinks = /innerHTML|outerHTML|insertAdjacentHTML|document\.write/;
-  const files = ['dom.ts', 'retire.ts', 'format.ts', 'store.ts', 'countPanel.ts', 'smartPanel.ts', 'findPanel.ts', 'movPanel.ts', 'weakPanel.ts', 'brokenPanel.ts'];
+  const files = ['dom.ts', 'retire.ts', 'format.ts', 'store.ts', 'countPanel.ts', 'smartPanel.ts', 'findPanel.ts', 'movPanel.ts', 'weakPanel.ts', 'brokenPanel.ts', 'millerPanel.ts'];
   for (const file of files) {
     assert.doesNotMatch(code(read(`src/ui/${file}`)), sinks, `${file} writes HTML as a string`);
   }

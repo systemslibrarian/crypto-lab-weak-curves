@@ -6,7 +6,7 @@ import { renderMovPanel } from './ui/movPanel';
 import { renderSmartPanel } from './ui/smartPanel';
 import { renderWeakPanel } from './ui/weakPanel';
 
-type PanelKey = 'count' | 'smart' | 'find' | 'mov' | 'weak' | 'broken' | 'challenge';
+type PanelKey = 'count' | 'smart' | 'find' | 'mov' | 'weak' | 'broken' | 'miller' | 'challenge';
 
 /** Settles when the Challenge panel stands on the page, or when its message says why it does not. */
 let challengeMounted: Promise<void> = Promise.resolve();
@@ -18,6 +18,20 @@ const renderers: Record<PanelKey, (root: HTMLElement) => void> = {
   mov: renderMovPanel,
   weak: renderWeakPanel,
   broken: renderBrokenPanel,
+  // Exhibit 7 arrives in its own chunk the first time its tab opens, so the first paint carries the
+  // same six exhibits' code as before it was added.
+  miller: (root) => {
+    import('./ui/millerPanel').then(
+      ({ renderMillerPanel }) => { renderMillerPanel(root); },
+      (cause: unknown) => {
+        const message = document.createElement('p');
+        message.setAttribute('role', 'alert');
+        message.textContent = 'Exhibit 7 could not be loaded. Check your connection, then reload this page.';
+        root.replaceChildren(message);
+        console.error(cause);
+      },
+    );
+  },
   // The Challenge arrives in its own chunk the first time its tab opens, so the first paint stays as
   // small as before. It is mounted once and never drawn again, so a student's program survives every
   // change of tab. Python itself loads only on the first Run.

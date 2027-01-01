@@ -546,3 +546,267 @@ test.describe('negative claim', () => {
     expect(await claimValue(page, 'broken-sqrt')).toBe(sqrtOps(p));
   });
 });
+
+// ── Exhibit 7 · Miller lines and bilinearity ───────────────────────────────
+//
+// A THIRD pairing implementation, written out here: generic affine points over
+// F_p[i]/(i² + 1), the textbook Miller loop with its verticals, the reduced
+// Tate pairing by one plain exponentiation and the Weil pairing from two loops.
+// It shares no code with src/attack/pairing.ts or src/check/bilinear.ts.
+
+type G2 = [bigint, bigint];
+interface P2 { x: G2; y: G2 }
+
+function g2(p: bigint) {
+  const add = (u: G2, v: G2): G2 => [mod(u[0] + v[0], p), mod(u[1] + v[1], p)];
+  const sub = (u: G2, v: G2): G2 => [mod(u[0] - v[0], p), mod(u[1] - v[1], p)];
+  const mul = (u: G2, v: G2): G2 => [mod(u[0] * v[0] - u[1] * v[1], p), mod(u[0] * v[1] + u[1] * v[0], p)];
+  const invert = (u: G2): G2 => {
+    const ni = inv(u[0] * u[0] + u[1] * u[1], p);
+    return [mod(u[0] * ni, p), mod(-u[1] * ni, p)];
+  };
+  const pow = (u: G2, e: bigint): G2 => {
+    let r: G2 = [1n, 0n];
+    let b = u;
+    while (e > 0n) {
+      if (e & 1n) r = mul(r, b);
+      b = mul(b, b);
+      e >>= 1n;
+    }
+    return r;
+  };
+  const eq = (u: G2, v: G2): boolean => u[0] === v[0] && u[1] === v[1];
+  const slope = (T: P2, S: P2): G2 | null => {
+    if (eq(T.x, S.x)) {
+      if (eq(add(T.y, S.y), [0n, 0n])) return null;
+      return mul(add(mul([3n, 0n], mul(T.x, T.x)), [1n, 0n]), invert(mul([2n, 0n], T.y)));
+    }
+    return mul(sub(S.y, T.y), invert(sub(S.x, T.x)));
+  };
+  const addPts = (T: P2 | null, S: P2 | null): P2 | null => {
+    if (T === null) return S;
+    if (S === null) return T;
+    const l = slope(T, S);
+    if (l === null) return null;
+    const x = sub(sub(mul(l, l), T.x), S.x);
+    return { x, y: sub(mul(l, sub(T.x, x)), T.y) };
+  };
+  const mulPts = (k: bigint, T: P2): P2 | null => {
+    let r: P2 | null = null;
+    let a: P2 | null = T;
+    while (k > 0n) {
+      if (k & 1n) r = addPts(r, a);
+      a = addPts(a, a);
+      k >>= 1n;
+    }
+    return r;
+  };
+  /** f_{n,P}(Q) with every vertical, and the same product without them. */
+  const miller = (n: bigint, P: P2, Q: P2): { f: G2; g: G2 } => {
+    let f: G2 = [1n, 0n];
+    let g: G2 = [1n, 0n];
+    let T: P2 | null = P;
+    const step = (S: P2, square: boolean): void => {
+      const Tn = T as P2;
+      const l = slope(Tn, S);
+      const U = addPts(Tn, S);
+      const line = l === null ? sub(Q.x, Tn.x) : sub(sub(Q.y, Tn.y), mul(l, sub(Q.x, Tn.x)));
+      const withV = U === null ? line : mul(line, invert(sub(Q.x, U.x)));
+      f = mul(square ? mul(f, f) : f, withV);
+      g = mul(square ? mul(g, g) : g, line);
+      T = U;
+    };
+    const bits = n.toString(2);
+    for (let i = 1; i < bits.length; i++) {
+      step(T as P2, true);
+      if (bits[i] === '1') step(P, false);
+    }
+    expect(T, 'the chain must end at n·P = O').toBeNull();
+    return { f, g };
+  };
+  return { add, sub, mul, invert, pow, eq, slope, addPts, mulPts, miller };
+}
+
+const lift = (P: Pt): P2 => ({ x: [P.x, 0n], y: [P.y, 0n] });
+const phiOf = (P: Pt, p: bigint): P2 => ({ x: [mod(-P.x, p), 0n], y: [0n, P.y] });
+const parseG2 = (raw: string): G2 => raw.split(',').map(BigInt) as G2;
+const g2text = (u: G2): string => `${u[0]} + ${u[1]}·i`;
+
+async function millerInstance(page: Page): Promise<{ p: bigint; n: bigint; P: Pt }> {
+  const text = (await page.locator('#panel-miller .field', { hasText: /^Curve/ }).first().textContent()) ?? '';
+  const m = text.match(/over F_(\d+).*n = (\d+), P = \((\d+), (\d+)\)/);
+  expect(m, `could not read the instance from "${text}"`).not.toBeNull();
+  return { p: BigInt(m![1]), n: BigInt(m![2]), P: { x: BigInt(m![3]), y: BigInt(m![4]) } };
+}
+
+async function openMiller(page: Page, options: { size?: 'small' | '16'; pairing?: 'phi' | 'plain' } = {}): Promise<void> {
+  await boot(page);
+  await openTab(page, /Miller lines/, '#panel-miller');
+  if (options.size === '16' || options.pairing === 'plain') {
+    if (options.size === '16') await page.locator('#miller-size-16').check();
+    if (options.pairing === 'plain') await page.locator('#miller-pair-plain').check();
+    await page.locator('#miller-run').click();
+  }
+  await page.locator('#miller-all').click();
+}
+
+test.describe('Exhibit 7: Miller lines and bilinearity', () => {
+  for (const size of ['small', '16'] as const) {
+    test(`each Miller line on screen is the right tangent or chord, recomputed here (${size === 'small' ? 'small' : '16-bit'} instance)`, async ({ page }) => {
+      await openMiller(page, { size });
+      const { p, n, P } = await millerInstance(page);
+      const F = g2(p);
+      const Q = phiOf(P, p);
+      const rows = await page.locator('#panel-miller table.miller-lines tbody tr').evaluateAll((trs) =>
+        trs.map((tr) => ({ ...(tr as HTMLElement).dataset })));
+      expect(Number((await readClaim(page, 'miller-lines')).value)).toBe(rows.length);
+      expect(rows.length).toBe(doubleAndAddOps(n));
+      let T: P2 | null = lift(P);
+      let j = 1n;
+      let f: G2 = [1n, 0n];
+      const bits = n.toString(2).slice(1);
+      const kinds = bits.split('').flatMap((b) => (b === '1' ? ['double', 'add'] : ['double']));
+      rows.forEach((row, i) => {
+        expect(row.kind).toBe(kinds[i]);
+        const S = row.kind === 'double' ? (T as P2) : lift(P);
+        const Tn = T as P2;
+        expect(row.t).toBe(`${Tn.x[0]},${Tn.y[0]}`);
+        const l = F.slope(Tn, S);
+        const U = F.addPts(Tn, S);
+        expect(row.slope, `row ${i + 1} slope`).toBe(l === null ? 'none' : `${l[0]},${l[1]}`);
+        const line = l === null ? F.sub(Q.x, Tn.x) : F.sub(F.sub(Q.y, Tn.y), F.mul(l, F.sub(Q.x, Tn.x)));
+        expect(row.line, `row ${i + 1} line at φ(P)`).toBe(`${line[0]},${line[1]}`);
+        const vertical = U === null ? null : F.sub(Q.x, U.x);
+        expect(row.vertical, `row ${i + 1} vertical at φ(P)`).toBe(vertical === null ? 'none' : `${vertical[0]},${vertical[1]}`);
+        // Parts to whole: f after this row from f before it and the printed line and vertical.
+        const factor = vertical === null ? parseG2(row.line!) : F.mul(parseG2(row.line!), F.invert(parseG2(row.vertical!)));
+        f = F.mul(row.kind === 'double' ? F.mul(f, f) : f, factor);
+        expect(row.f, `row ${i + 1} f`).toBe(`${f[0]},${f[1]}`);
+        const jAfter = row.kind === 'double' ? 2n * j : j + 1n;
+        expect(row.j).toBe(`${j},${jAfter}`);
+        j = jAfter;
+        T = U;
+      });
+      expect(j).toBe(n);
+      expect(T).toBeNull();
+      // The chain claim and the divisor claim, from the bits of n alone.
+      const chainJs = ['1'];
+      let k = 1n;
+      for (const b of bits) {
+        k *= 2n;
+        chainJs.push(String(k));
+        if (b === '1') chainJs.push(String(++k));
+      }
+      expect((await readClaim(page, 'miller-chain')).value).toBe(chainJs.join(','));
+      expect((await readClaim(page, 'miller-divisor')).value).toBe(String(n));
+    });
+  }
+
+  test('the unreduced Miller values differ without the verticals, and the reduced pairing agrees, recomputed here', async ({ page }) => {
+    await openMiller(page);
+    const { p, n, P } = await millerInstance(page);
+    const F = g2(p);
+    const { f, g } = F.miller(n, lift(P), phiOf(P, p));
+    expect((await readClaim(page, 'miller-f-kept')).value).toBe(`${f[0]},${f[1]}`);
+    expect((await readClaim(page, 'miller-f-dropped')).value).toBe(`${g[0]},${g[1]}`);
+    expect(F.eq(f, g)).toBe(false);
+    const z = (p * p - 1n) / n;
+    const alpha = F.pow(f, z);
+    expect(F.eq(F.pow(g, z), alpha)).toBe(true);
+    expect((await readClaim(page, 'miller-alpha-kept')).value).toBe(`${alpha[0]},${alpha[1]}`);
+    expect((await readClaim(page, 'miller-alpha-dropped')).value).toBe(`${alpha[0]},${alpha[1]}`);
+    const verticals = (await readClaim(page, 'miller-verticals-fp')).value!.split('/');
+    expect(verticals[0]).toBe(verticals[1]);
+    await expectVerdict(page, 'miller-unreduced', { text: 'UNREDUCED VALUES DIFFER', tone: 'info' });
+    await expectVerdict(page, 'miller-reduced', { text: 'REDUCED VALUES AGREE', tone: 'pass' });
+  });
+
+  test('the Weil pairing on screen is (−1)^n f_{n,P}(φ(P)) / f_{n,φ(P)}(P), recomputed here from two loops', async ({ page }) => {
+    await openMiller(page, { size: '16' });
+    const { p, n, P } = await millerInstance(page);
+    const F = g2(p);
+    const fP = F.miller(n, lift(P), phiOf(P, p)).f;
+    const fQ = F.miller(n, phiOf(P, p), lift(P)).f;
+    let e = F.mul(fP, F.invert(fQ));
+    if (n % 2n === 1n) e = F.sub([0n, 0n], e);
+    expect((await readClaim(page, 'miller-weil')).value).toBe(`${e[0]},${e[1]}`);
+    expect(F.eq(F.pow(e, n), [1n, 0n])).toBe(true);
+    expect(F.eq(e, [1n, 0n])).toBe(false);
+  });
+
+  test('every bilinearity and non-degeneracy check holds, recomputed here from the printed a, b and c', async ({ page }) => {
+    await openMiller(page);
+    const { p, n, P } = await millerInstance(page);
+    const F = g2(p);
+    const [a, b, c] = [await claimValue(page, 'miller-a'), await claimValue(page, 'miller-b'), await claimValue(page, 'miller-c')];
+    const z = (p * p - 1n) / n;
+    const tate = (X: P2, Y: P2): G2 => F.pow(F.miller(n, X, Y).f, z);
+    const phi = (X: P2): P2 => ({ x: F.sub([0n, 0n], X.x), y: F.mul([0n, 1n], X.y) });
+    const Pl = lift(P);
+    const alpha = tate(Pl, phiOf(P, p));
+    const aP = F.mulPts(a, Pl)!;
+    const bP = F.mulPts(b, Pl)!;
+    const cP = F.mulPts(c, Pl)!;
+    const left = tate(aP, phi(bP));
+    expect(F.eq(left, F.pow(alpha, a * b))).toBe(true);
+    await expectVerdict(page, 'miller-check-tate-bilinear', { text: `${g2text(left)}  =  ${g2text(F.pow(alpha, a * b))}`, tone: 'pass' });
+    const additive = tate(F.addPts(Pl, cP)!, phiOf(P, p));
+    expect(F.eq(additive, F.mul(alpha, tate(cP, phiOf(P, p))))).toBe(true);
+    await expectVerdict(page, 'miller-check-tate-additive', { text: g2text(additive), tone: 'pass' });
+    await expectVerdict(page, 'miller-check-tate-order', { text: 'HOLDS', tone: 'pass' });
+    await expectVerdict(page, 'miller-check-tate-nondegenerate', { text: `${g2text(alpha)}  vs  1 + 0·i`, tone: 'pass' });
+    for (const id of ['weil-bilinear', 'weil-order', 'weil-nondegenerate']) {
+      await expectVerdict(page, `miller-check-${id}`, { text: 'HOLDS', tone: 'pass' });
+    }
+    expect((await readClaim(page, 'miller-checker-base')).value).toBe(`${alpha[0]},${alpha[1]}`);
+    await expectVerdict(page, 'miller-agree', { text: 'TWO IMPLEMENTATIONS AGREE', tone: 'pass' });
+  });
+
+  test('the Miller output retires when the pairing changes', async ({ page }) => {
+    await openMiller(page);
+    await expect(page.locator('[data-verdict="miller-agree"]')).toBeVisible();
+    await page.locator('#miller-pair-plain').check();
+    await expect(page.locator('#panel-miller .evidence-retired')).toContainText('retired');
+    await expect(page.locator('[data-verdict="miller-agree"]')).toHaveCount(0);
+  });
+});
+
+/**
+ * §4.1d for Exhibit 7: bilinearity is not enough. Without the distortion map
+ * the pairing passes every check the page runs and is 1.
+ */
+test.describe('negative claim, Exhibit 7', () => {
+  const CLAIM =
+    'Bilinearity alone does not make a pairing useful: without the distortion map, the reduced Tate pairing on this curve’s own order-n subgroup passes every check above and is identically 1, so it carries no logarithm into F_{p²}.';
+
+  test('reaching the fixture through the UI leaves every check green AND the pairing degenerate', async ({ page }) => {
+    await openMiller(page, { pairing: 'plain' });
+    for (const id of ['tate-bilinear', 'tate-additive', 'tate-order']) {
+      await expectVerdict(page, `miller-check-${id}`, { text: 'HOLDS', tone: 'pass' });
+    }
+    await expectVerdict(page, 'miller-agree', { text: 'TWO IMPLEMENTATIONS AGREE', tone: 'pass' });
+    const tones = await page.locator('#panel-miller [data-verdict]').evaluateAll((els) =>
+      els.map((e) => `${e.getAttribute('data-verdict')}=${e.getAttribute('data-tone')}`));
+    expect(tones.filter((t) => t.endsWith('=fail')), 'no check may fail in the fixture state').toEqual([]);
+    await expectVerdict(page, 'miller-degenerate', { text: 'AND DEGENERATE: t(P, P) = 1', tone: 'alarm' });
+    const claim = page.locator('#negative-claim-miller');
+    await expect(claim).toBeVisible();
+    await expect(claim).toHaveText(CLAIM);
+  });
+
+  test('the degenerate value is real: t(P, P) recomputed here through the divisor (P + R) − (R) is 1, from an F_p value that is not', async ({ page }) => {
+    await openMiller(page, { pairing: 'plain' });
+    const { p, n, P } = await millerInstance(page);
+    const F = g2(p);
+    const Pl = lift(P);
+    const R = lift({ x: 0n, y: 0n });
+    const u = F.mul(F.miller(n, Pl, F.addPts(Pl, R)!).f, F.invert(F.miller(n, Pl, R).f));
+    expect(u[1]).toBe(0n);
+    expect(F.eq(u, [1n, 0n])).toBe(false);
+    expect(F.eq(F.pow(u, (p * p - 1n) / n), [1n, 0n])).toBe(true);
+    const shown = parseG2((await readClaim(page, 'miller-checker-unreduced')).value!);
+    expect(shown[1]).toBe(0n);
+    expect(F.eq(F.pow(shown, (p * p - 1n) / n), [1n, 0n])).toBe(true);
+    expect((await readClaim(page, 'miller-checker-base')).value).toBe('1,0');
+  });
+});

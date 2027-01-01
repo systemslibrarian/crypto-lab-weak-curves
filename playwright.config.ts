@@ -16,6 +16,10 @@ import { defineConfig, devices } from '@playwright/test';
  * shared marker helper on its marker fails the run. Deleting either line turns
  * that rule off, which is why the teardown treats a MISSING sink as a failure.
  */
+// LAB_PORT lets a shared machine move the preview off this lab's own port; CI never sets it,
+// so CI and every default run stay on 4236, strict.
+const PORT = process.env.LAB_PORT ?? '4236';
+
 export default defineConfig({
   testDir: './e2e',
   // Absolute paths: a relative one is resolved against the directory of whichever config file
@@ -29,7 +33,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'list' : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://localhost:4236/crypto-lab-weak-curves/',
+    baseURL: `http://localhost:${PORT}/crypto-lab-weak-curves/`,
     colorScheme: 'dark',
     trace: 'retain-on-failure',
   },
@@ -44,8 +48,8 @@ export default defineConfig({
     // Build before serving: `vite preview` only serves whatever is already in
     // dist/, so without this a failing build leaves the previous good bundle in
     // place and the suite passes green against code that no longer compiles.
-    command: 'npm run build && npm run preview -- --port 4236 --strictPort',
-    url: 'http://localhost:4236/crypto-lab-weak-curves/',
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/crypto-lab-weak-curves/`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

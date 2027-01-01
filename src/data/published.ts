@@ -105,6 +105,31 @@ export const MOV_INSTANCES: readonly MovInstance[] = [
   },
 ];
 
+/**
+ * The small instance of Exhibit 7: y² = x³ + x over F_43, #E = 44 = 4 · 11, and
+ * P of order 11 — small enough that every line of the Miller loop can be checked
+ * by hand. Generated for this lab (scripts/derive-miller-kat.py takes the first
+ * x with a point and multiplies by the cofactor 4); self-certifying via 11·P = O,
+ * which the test asserts by scalar multiplication.
+ */
+export const MILLER_SMALL = { p: 43n, n: 11n, P: { x: 31n, y: 18n } } as const;
+
+/**
+ * Example 5.43 of J. Hoffstein, J. Pipher and J. H. Silverman, An Introduction
+ * to Mathematical Cryptography (Springer, 2008): the Weil pairing e_5(P, Q) on
+ * y² = x³ + 30x + 34 over F_631, whose five-torsion is all F_631-rational. The
+ * inputs are the book's; the value 242 is checked in src/attack/pairing.test.ts.
+ */
+export const HPS_WEIL_EXAMPLE = {
+  p: 631n,
+  a4: 30n,
+  a6: 34n,
+  n: 5n,
+  P: { x: 36n, y: 60n },
+  Q: { x: 121n, y: 387n },
+  value: 242n,
+} as const;
+
 /** A point of order 2 on every y² = x³ + x: outside the order-n subgroup, for the "no logarithm exists" path. */
 export const TWO_TORSION_POINT: AffinePoint = { x: 0n, y: 0n };
 

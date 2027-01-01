@@ -4,7 +4,8 @@
     "A kill is defined by five rules and mutations/run.mjs enforces all five: the owning test PASSED unmutated in the same run; the patch actually CHANGED the file; the mutated source still TYPE-CHECKS (a patch that does not compile is DOES NOT BUILD and is never a kill); the run served the MUTATED code (Playwright runs set CI=1 so reuseExistingServer is false and a fresh build is forced on this lab's own port 4236, and the built bundle's hash must move); and the failure is the OWNING test's rather than a build error, a server that never started or a connection refused.",
     "Every `observed` record below is written by the runner at the moment it ran, never typed. e2e/global-teardown.ts enforces the other half for Playwright records: a record whose killing test PASSED without executing the shared marker helper on the record's marker fails the run, so a commented-out or renamed assertion cannot stand in for one that executed.",
     "Each mutation breaks the MECHANISM, not a displayed flag.",
-    "The `brief` field is a stable label for the build brief that specified each mutation. That brief is deliberately NOT committed here — a snapshot of one conversation ages into a second, wrong account of the lab — so the label is an identifier, not a pointer to a file in this repo. What a record means is in its `why`."
+    "The `brief` field is a stable label for the build brief that specified each mutation. That brief is deliberately NOT committed here — a snapshot of one conversation ages into a second, wrong account of the lab — so the label is an identifier, not a pointer to a file in this repo. What a record means is in its `why`.",
+    "The seven records labelled miller-1 to miller-7 were added with Exhibit 7 (Miller lines and bilinearity, 2027-01-01); their owning tests are named in docs/decisions-miller-lines.md."
   ],
   "port": 4236,
   "mutations": [
@@ -242,6 +243,194 @@
         "verdict": "KILLED",
         "killedBy": [
           "[a11y] › e2e/a11y.spec.ts:37:1 › no WCAG A/AA violations in the shipped dark theme at 380px"
+        ]
+      }
+    },
+    {
+      "id": "miller-slope-drops-a4",
+      "brief": "miller-1",
+      "file": "src/attack/pairing.ts",
+      "find": "    lambda = F.mul(F.add(F.mul(F.el(3n, 0n), F.sqr(T.x)), F.el(c.a4, 0n)), F.inv(F.mul(F.el(2n, 0n), T.y)));",
+      "replace": "    lambda = F.mul(F.add(F.mul(F.el(3n, 0n), F.sqr(T.x)), F.el(c.a4 - c.a4, 0n)), F.inv(F.mul(F.el(2n, 0n), T.y)));",
+      "runner": "vitest",
+      "spec": "src/attack/pairing.test.ts",
+      "grep": "HPS Example 5.43",
+      "why": "Drops a4 from the tangent slope (3x_T² + a4)/(2y_T) in the Miller loop's line step, so every doubling draws a line that is not tangent to the curve. The owning test is the published Weil pairing e_5(P, Q) = 242 of Hoffstein, Pipher and Silverman, Example 5.43, on y² = x³ + 30x + 34 over F_631, where a4 = 30.",
+      "observed": {
+        "at": "2027-01-01T21:42:49.575Z",
+        "runner": "vitest",
+        "baselinePassed": true,
+        "baselineTests": 1,
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "src/attack/pairing.test.ts > Exhibit 7: Miller lines, denominator elimination and the Weil pairing > HPS Example 5.43: e_5(P, Q) = 242 on y² = x³ + 30x + 34 over F_631, in Miller’s form (−1)^n f_{n,P}(Q)/f_{n,Q}(P)",
+          "src/attack/pairing.test.ts > Exhibit 7: Miller lines, denominator elimination and the Weil pairing > HPS Example 5.43: e_5(P, Q) = 242 on y² = x³ + 30x + 34 over F_631, in Miller’s form (−1)^n f_{n,P}(Q)/f_{n,Q}(P)"
+        ]
+      }
+    },
+    {
+      "id": "miller-line-evaluated-from-wrong-point",
+      "brief": "miller-2",
+      "file": "src/attack/pairing.ts",
+      "find": "  const line = F.sub(F.sub(Q.y, T.y), F.mul(lambda, F.sub(Q.x, T.x)));",
+      "replace": "  const line = F.sub(F.sub(Q.y, T.y), F.mul(lambda, F.sub(Q.x, S.x)));",
+      "runner": "playwright",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "each Miller line on screen is the right tangent or chord",
+      "marker": "miller-lines",
+      "helper": "readClaim",
+      "why": "Evaluates the chord y − y_T − λ(x − x_T) with x_S in place of x_T, which is a different line whenever S ≠ T, so every addition row multiplies the wrong value into f. The claims test recomputes each printed line at φ(P) from the printed T and P with its own arithmetic.",
+      "observed": {
+        "at": "2027-01-01T21:40:04.966Z",
+        "runner": "playwright",
+        "baselinePassed": true,
+        "bundleBefore": "fa15e08eb41fead6b452b95289c4311e",
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "bundleAfter": "3f98ad818cebb87d3282bb146dc3a307",
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "[claims] › e2e/claims.spec.ts:655:5 › Exhibit 7: Miller lines and bilinearity › each Miller line on screen is the right tangent or chord, recomputed here (small instance)",
+          "[claims] › e2e/claims.spec.ts:655:5 › Exhibit 7: Miller lines and bilinearity › each Miller line on screen is the right tangent or chord, recomputed here (16-bit instance)"
+        ]
+      }
+    },
+    {
+      "id": "verticals-survive-elimination",
+      "brief": "miller-3",
+      "file": "src/attack/pairing.ts",
+      "find": "    const factor = keepVerticals && step.vertical !== null ? F.mul(step.line, F.inv(step.vertical)) : step.line;",
+      "replace": "    const factor = (keepVerticals || !keepVerticals) && step.vertical !== null ? F.mul(step.line, F.inv(step.vertical)) : step.line;",
+      "runner": "playwright",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "the unreduced Miller values differ without the verticals",
+      "marker": "miller-unreduced",
+      "helper": "expectVerdict",
+      "why": "Keeps dividing by the verticals in the loop that is meant to drop them, so the denominator-elimination comparison compares a value with itself. The claims test recomputes both unreduced values independently and requires them to differ.",
+      "observed": {
+        "at": "2027-01-01T21:40:22.405Z",
+        "runner": "playwright",
+        "baselinePassed": true,
+        "bundleBefore": "fa15e08eb41fead6b452b95289c4311e",
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "bundleAfter": "0db539e3d660829a16f0a4a5ea338301",
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "[claims] › e2e/claims.spec.ts:705:3 › Exhibit 7: Miller lines and bilinearity › the unreduced Miller values differ without the verticals, and the reduced pairing agrees, recomputed here"
+        ]
+      }
+    },
+    {
+      "id": "weil-sign-dropped",
+      "brief": "miller-4",
+      "file": "src/attack/pairing.ts",
+      "find": "  return { fP, fQ, sign, value: sign === 1 ? ratio : F.neg(ratio) };",
+      "replace": "  return { fP, fQ, sign, value: ratio };",
+      "runner": "playwright",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "the Weil pairing on screen is",
+      "marker": "miller-weil",
+      "helper": "readClaim",
+      "why": "Drops the factor (−1)^n from Miller's Weil pairing. For odd n the result is then −e_n, which is not an n-th root of unity. The claims test recomputes e_n from two Miller loops of its own.",
+      "observed": {
+        "at": "2027-01-01T21:40:35.486Z",
+        "runner": "playwright",
+        "baselinePassed": true,
+        "bundleBefore": "fa15e08eb41fead6b452b95289c4311e",
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "bundleAfter": "65d0b0fc06a4ef89b144c9c060abc47c",
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "[claims] › e2e/claims.spec.ts:724:3 › Exhibit 7: Miller lines and bilinearity › the Weil pairing on screen is (−1)^n f_{n,P}(φ(P)) / f_{n,φ(P)}(P), recomputed here from two loops"
+        ]
+      }
+    },
+    {
+      "id": "checker-frobenius-dropped",
+      "brief": "miller-5",
+      "file": "src/check/bilinear.ts",
+      "find": "  return e2mul(e2conj(t, p), e2inv(t, p), p);",
+      "replace": "  return e2mul(e2conj(e2conj(t, p), p), e2inv(t, p), p);",
+      "runner": "vitest",
+      "spec": "src/check/bilinear.test.ts",
+      "grep": "t(P, φ(P)) with every vertical dropped equals the reference value",
+      "why": "Replaces the Frobenius step w^(p−1) = w̄/w of the checker's final power with w/w, so every pairing the checker computes is 1. The owning test compares the checker's t(P, φ(P)) with the value from the separate Python derivation.",
+      "observed": {
+        "at": "2027-01-01T21:40:48.801Z",
+        "runner": "vitest",
+        "baselinePassed": true,
+        "baselineTests": 2,
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "src/check/bilinear.test.ts > the independent pairing checker > small instance: p = 43, n = 11 > t(P, φ(P)) with every vertical dropped equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > 16-bit instance: p = 199483, n = 49871 > t(P, φ(P)) with every vertical dropped equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > small instance: p = 43, n = 11 > t(P, φ(P)) with every vertical dropped equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > 16-bit instance: p = 199483, n = 49871 > t(P, φ(P)) with every vertical dropped equals the reference value from the Python derivation"
+        ]
+      }
+    },
+    {
+      "id": "checker-twist-sign",
+      "brief": "miller-6",
+      "file": "src/check/bilinear.ts",
+      "find": "      line = [md(X.y[0] + tail[0], p), md(X.y[1] - k.T.y + tail[1], p)];",
+      "replace": "      line = [md(X.y[0] + tail[0], p), md(X.y[1] + k.T.y + tail[1], p)];",
+      "runner": "vitest",
+      "spec": "src/check/bilinear.test.ts",
+      "grep": "in Miller’s form equals the reference value",
+      "why": "Flips the sign of i·y_T in the checker's twisted line through φ(T), so f_{n,φ(Q)} is evaluated along the wrong lines and the checker's Weil pairing is wrong. The owning test compares it with the separate Python derivation.",
+      "observed": {
+        "at": "2027-01-01T21:40:51.634Z",
+        "runner": "vitest",
+        "baselinePassed": true,
+        "baselineTests": 2,
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "src/check/bilinear.test.ts > the independent pairing checker > small instance: p = 43, n = 11 > e_n(P, φ(P)) in Miller’s form equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > 16-bit instance: p = 199483, n = 49871 > e_n(P, φ(P)) in Miller’s form equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > small instance: p = 43, n = 11 > e_n(P, φ(P)) in Miller’s form equals the reference value from the Python derivation",
+          "src/check/bilinear.test.ts > the independent pairing checker > 16-bit instance: p = 199483, n = 49871 > e_n(P, φ(P)) in Miller’s form equals the reference value from the Python derivation"
+        ]
+      }
+    },
+    {
+      "id": "fixture-evaluates-off-fp",
+      "brief": "miller-7",
+      "file": "src/check/bilinear.ts",
+      "find": "  const num = millerValue(c, links, at(shifted), { verticals: true, twisted: false });",
+      "replace": "  const num = millerValue(c, links, distorted(shifted, inst.p), { verticals: true, twisted: false });",
+      "runner": "playwright",
+      "spec": "e2e/claims.spec.ts",
+      "grep": "reaching the fixture through the UI leaves every check green AND the pairing degenerate",
+      "marker": "miller-degenerate",
+      "helper": "expectVerdict",
+      "why": "Breaks the mechanism inside the negative-claim fixture: the checker's undistorted pairing evaluates one point of the divisor off F_p, so the value is no longer killed by the final power and the fixture's verdict cannot read as bilinear and degenerate.",
+      "observed": {
+        "at": "2027-01-01T21:40:54.198Z",
+        "runner": "playwright",
+        "baselinePassed": true,
+        "bundleBefore": "fa15e08eb41fead6b452b95289c4311e",
+        "patchChangedFile": true,
+        "typeChecks": true,
+        "bundleAfter": "913c6006c764b547cb96106d8db371b9",
+        "restored": true,
+        "verdict": "KILLED",
+        "killedBy": [
+          "[claims] › e2e/claims.spec.ts:782:3 › negative claim, Exhibit 7 › reaching the fixture through the UI leaves every check green AND the pairing degenerate"
         ]
       }
     }

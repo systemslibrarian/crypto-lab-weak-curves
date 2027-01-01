@@ -237,8 +237,8 @@ export async function boot(page: Page): Promise<void> {
   // ── The page really rendered ───────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveCount(1);
-  // Six exhibits and, last, the Python Challenge.
-  await expect(page.locator('.tab-btn')).toHaveCount(7);
+  // Seven exhibits and, last, the Python Challenge.
+  await expect(page.locator('.tab-btn')).toHaveCount(8);
 
   // The shared skip link points at an id that exists. axe's skip-link rule is
   // best-practice, not WCAG-tagged, so `withTags` never runs it — a skip link
@@ -261,7 +261,7 @@ export async function boot(page: Page): Promise<void> {
   await expect(page.getByRole('tab', { name: /Count the points/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#panel-count [data-verdict="count-class"]')).toBeVisible();
   await expect(page.locator('#panel-count [data-claim="count-order"]')).toBeVisible();
-  for (const id of ['smart', 'find', 'mov', 'weak', 'broken']) {
+  for (const id of ['smart', 'find', 'mov', 'weak', 'broken', 'miller']) {
     await expect(page.locator(`#panel-${id}`)).toBeHidden();
     await expect(page.locator(`#panel-${id}`)).toBeEmpty();
   }
@@ -616,11 +616,11 @@ async function stepToEnd(page: Page, prefix: string): Promise<void> {
  * Five things shape this drive:
  *
  *  - THE ARRIVAL STATE IS SCANNED FIRST, exactly as a reader gets it: exhibit 1
- *    active and already counted, five panels hidden and unrendered, every
+ *    active and already counted, six panels hidden and unrendered, every
  *    disclosure shut.
  *
  *  - EVERY PANEL IS RENDERED LAZILY, so a tab never clicked is a panel never in
- *    the DOM. Each of the six is activated through its real tab button.
+ *    the DOM. Each of the seven is activated through its real tab button.
  *
  *  - EVERY REFUSAL STATE. This lab's fail-closed paths are the teaching: a
  *    composite p, a singular curve, a point off the curve, a non-anomalous
@@ -638,7 +638,7 @@ async function stepToEnd(page: Page, prefix: string): Promise<void> {
 export async function driveAllStates(page: Page, label: string): Promise<void> {
   const scanAt = (s: string): Promise<void> => scan(page, `${label} / ${s}`);
 
-  await scanAt('arrival: exhibit 1 counted, five panels unrendered, disclosures shut');
+  await scanAt('arrival: exhibit 1 counted, six panels unrendered, disclosures shut');
 
   // ── The shared skip link, focused ──────────────────────────────────────
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
@@ -823,6 +823,35 @@ export async function driveAllStates(page: Page, label: string): Promise<void> {
 
   await page.getByRole('tab', { name: /Valid, and broken/ }).focus();
   await scanAt('the active tab focused');
+
+  // ── Exhibit 7 · Miller lines and bilinearity ───────────────────────────
+  // Its panel arrives in its own chunk the first time the tab opens.
+  await openTab(page, /Miller lines/, '#panel-miller');
+  await expect(page.locator('#panel-miller .step-progress')).toHaveText(/Step 1 \/ 6/);
+  await scanAt('Miller: the small instance at step 1');
+
+  await stepToEnd(page, 'miller');
+  await expect(page.locator('[data-verdict="miller-reduced"]')).toHaveAttribute('data-tone', 'pass');
+  await expect(page.locator('[data-verdict="miller-agree"]')).toHaveAttribute('data-tone', 'pass');
+  await scanAt('Miller: every step shown, the checks holding with the distortion map');
+
+  await page.locator('#panel-miller .table-wrap').first().focus();
+  await scanAt('Miller: the line table scroll region focused');
+
+  await page.locator('#miller-pair-plain').check();
+  await expect(page.locator('#panel-miller .evidence-retired')).toBeVisible();
+  await scanAt('Miller: the output retired after the pairing changed');
+  await page.locator('#miller-run').click();
+  await page.locator('#miller-all').click();
+  await expect(page.locator('[data-verdict="miller-degenerate"]')).toHaveAttribute('data-tone', 'alarm');
+  await scanAt('Miller: without the distortion map — bilinear and degenerate, the negative-claim state');
+
+  await page.locator('#miller-size-16').check();
+  await page.locator('#miller-pair-phi').check();
+  await page.locator('#miller-run').click();
+  await page.locator('#miller-all').click();
+  await expect(page.locator('[data-verdict="miller-agree"]')).toHaveAttribute('data-tone', 'pass');
+  await scanAt('Miller: the 16-bit instance');
 
   // ── The Challenge, the last tab ────────────────────────────────────────
   // Its panel arrives in its own chunk the first time the tab opens. It is scanned before Python

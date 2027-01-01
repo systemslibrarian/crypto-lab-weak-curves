@@ -95,10 +95,10 @@ test.describe('Python Challenge, the tab', () => {
     const address = (): string => new URL(page.url()).hash;
 
     await page.goto('./');
-    // The exhibit strip shows the number 07 above the title; the number is aria-hidden, so the tab is
+    // The exhibit strip shows the number 08 above the title; the number is aria-hidden, so the tab is
     // named by its title alone.
     await expect(page.getByRole('tab').last()).toHaveAccessibleName('Challenge');
-    await expect(page.getByRole('tab').last()).toHaveText('07 Challenge');
+    await expect(page.getByRole('tab').last()).toHaveText('08 Challenge');
     await expect(panel).toBeHidden();
     await tab.click();
     await expect(panel).toBeVisible();
@@ -117,8 +117,8 @@ test.describe('Python Challenge, the tab', () => {
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     expect(address()).toBe('#challenge');
     await tab.press('ArrowLeft');
-    await expect(page.locator('#tab-broken')).toBeFocused();
-    await page.locator('#tab-broken').press('ArrowRight');
+    await expect(page.locator('#tab-miller')).toBeFocused();
+    await page.locator('#tab-miller').press('ArrowRight');
     await expect(tab).toHaveAttribute('aria-selected', 'true');
     await tab.press('Home');
     await expect(page.locator('#tab-count')).toHaveAttribute('aria-selected', 'true');

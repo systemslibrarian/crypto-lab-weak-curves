@@ -112,6 +112,40 @@
       "checkedUtc": "2026-12-23",
       "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-69453-5_30",
       "editionNote": "The Master Catalog row gives 2016, the year of the SAC 2016 conference; OpenAlex gives 2017, the year the proceedings volume (LNCS 10532) appeared. Title and first author match."
+    },
+    {
+      "doi": "10.1007/3-540-45708-9_23",
+      "title": "Efficient Algorithms for Pairing-Based Cryptosystems",
+      "authors": [
+        "Paulo S. L. M. Barreto",
+        "Hae Yong Kim",
+        "Ben Lynn",
+        "Michael Scott"
+      ],
+      "year": 2002,
+      "venue": "Advances in Cryptology – CRYPTO 2002, LNCS 2442, 354-369",
+      "catalogId": "EP2002-0008",
+      "citation": "Paulo S. L. M. Barreto, Hae Yong Kim, Ben Lynn, Michael Scott. Efficient Algorithms for Pairing-Based Cryptosystems. Advances in Cryptology – CRYPTO 2002, LNCS 2442, 2002, pp. 354-369.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-45708-9_23",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/3-540-45708-9_23",
+      "editionNote": "Read from the owner's Drive copy of the ePrint version (Paper ID EP2002-0008): Theorem 1 (evaluating at a point) and Section 5.1 'Irrelevant denominators', Theorem 3, are what Exhibit 7 uses. Crossref and OpenAlex give pages 354-369."
+    },
+    {
+      "doi": "10.1007/978-0-387-77993-5",
+      "title": "An Introduction to Mathematical Cryptography",
+      "authors": [
+        "Jeffrey Hoffstein",
+        "Jill Pipher",
+        "Joseph H. Silverman"
+      ],
+      "year": 2008,
+      "venue": "Springer, Undergraduate Texts in Mathematics (first edition)",
+      "citation": "Jeffrey Hoffstein, Jill Pipher, Joseph H. Silverman. An Introduction to Mathematical Cryptography. Springer, Undergraduate Texts in Mathematics, 2008.",
+      "checkedUtc": "2027-01-01",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-0-387-77993-5",
+      "crossrefSource": "https://api.crossref.org/works/10.1007/978-0-387-77993-5",
+      "editionNote": "Bibliographic metadata only. No copy is in the owner's Master Catalog and the example page was not read: the inputs of Example 5.43 and the value 242 were taken from a public SageMath example script labelled 'Example 5.43 in IMC' and a sage-support thread in which Sage's weil_pairing returns 242; the lab's code and scripts/derive-miller-kat.py both reproduce 242. The page number and the printed value await confirmation against the book."
     }
   ]
 }

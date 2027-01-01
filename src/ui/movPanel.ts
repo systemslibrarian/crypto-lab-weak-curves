@@ -56,7 +56,7 @@ export function renderMovPanel(root: HTMLElement): void {
   const slot = resultSlot(root, 'The reduction output was retired because the instance or the target changed. Run again.');
 
   root.append(
-    nonGoal('the Weil pairing of the 1991 paper. This page computes the reduced Tate pairing with a distortion map on one supersingular family — the usual modern presentation, needing less machinery. The transfer it demonstrates is the same.'),
+    nonGoal('the Weil pairing of the 1991 paper. This exhibit computes the reduced Tate pairing with a distortion map on one supersingular family — the usual modern presentation, needing less machinery. The transfer it demonstrates is the same. Exhibit 7 computes the Weil pairing beside it on the same instance.'),
     nonGoal('index calculus or any sub-exponential finite-field logarithm. The search in F_{p²} below is baby-step giant-step, which costs the same ~2√n as it would on the curve. At these sizes the transfer buys nothing; it mattered because F_{p²} admits index calculus and the number field sieve, which are named here and not built.'),
     nonGoal('supersingular curves with embedding degree other than 2 (over F_p with p ≥ 5 there are none; over extension fields there are), and ordinary curves with small k, such as MNT curves.'),
   );

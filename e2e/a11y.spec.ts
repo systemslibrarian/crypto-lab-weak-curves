@@ -5,7 +5,7 @@ import { boot, driveAllStates, expectBaselineNotStale, NARROW, reportCollected, 
  * WCAG A/AA regression gate.
  *
  * The lab is driven along everything it teaches: the arrival state, where
- * exhibit 1 has already counted its default curve and the other five tabpanels
+ * exhibit 1 has already counted its default curve and the other six tabpanels
  * are hidden and UNRENDERED; the shared skip link focused; a supersingular
  * curve and a randomly drawn one classified; a composite modulus and a singular
  * curve refused; Smart's attack at step 1, stepped once, and fully revealed on
@@ -16,7 +16,10 @@ import { boot, driveAllStates, expectBaselineNotStale, NARROW, reportCollected, 
  * disclosure opened, a freshly drawn secret, and a target outside the subgroup
  * where no logarithm exists; the two standards checks on four curves at two
  * bounds and on a malformed bound; the validation checklist with every line
- * passing and then the same curve broken; three hover states; two focus rings.
+ * passing and then the same curve broken; the Miller lines of exhibit 7 stepped
+ * to the end, its table region focused, its output retired, the degenerate
+ * pairing without the distortion map, and the 16-bit instance; three hover
+ * states; two focus rings.
  * Every one of those states is scanned, at desktop and phone width.
  *
  * See `gate.ts` for why nothing is injected into the page, why no panel is

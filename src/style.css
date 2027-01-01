@@ -219,6 +219,12 @@ body {
 .miller-rows li code { overflow-wrap: anywhere; }
 .miller-kind { font-weight: 700; color: var(--accent-text); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .miller-T { grid-column: 2; color: var(--text-dim); overflow-wrap: anywhere; }
+/* Exhibit 7: the line table keeps each equation on one line and scrolls inside its region. */
+.miller-lines td { white-space: nowrap; }
+/* Grid items default to min-width: auto, so the wide table would widen every box around it; let them shrink so it scrolls in its region. */
+#panel-miller :is(.output, .stepper, .step-list, .step-line) > * { min-width: 0; }
+.miller-divisors { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.2rem; font-size: 0.82rem; }
+.miller-divisors code { overflow-wrap: anywhere; }
 
 /* ---------- disclosures ---------- */
 #app summary { cursor: pointer; font-weight: 600; }
