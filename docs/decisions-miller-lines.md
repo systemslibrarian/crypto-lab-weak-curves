@@ -25,6 +25,23 @@ slots, and a maintenance control pinned the literal. A shared machine needed the
 and the control asserts that form (default 4236, `--strictPort`, never 4173). CI never sets `LAB_PORT`,
 so CI and every default run stay on 4236. This follows crypto-lab-lll-break, which already does the same.
 
+## Final run after the change (same machine, port 4787, workers = 1)
+
+| Suite | Baseline | After |
+|---|---|---|
+| Vitest | 119 (13 files) | 146 (14 files) |
+| Python kit, `python3` and CPython 3.14 | 20 + 20 | 20 + 20 |
+| Maintenance controls | 17 | 17 |
+| Playwright a11y / claims / challenge | 2 / 27 / 16 = 45 | 2 / 35 / 16 = 53 |
+| `mutations/run.mjs` | 9 / 9 | 16 / 16 |
+| Challenge mutations | 53 / 53 | 53 / 53 |
+| `reading:check`, build | pass | pass |
+
+Every test that existed before still passes. Three existing tests had to follow the new tab. The
+arrival gate now counts 8 tabs and lists `miller` among the unrendered panels. The Challenge tab test
+expects "08 Challenge", and ArrowLeft from the Challenge now lands on `#tab-miller`. The a11y walk scans
+five new Exhibit 7 states before it reaches the Challenge.
+
 ## What the panel shows
 
 Exhibit 7 ("Miller lines") opens the Miller loop that Exhibit 4 runs as a single step, on two instances:
